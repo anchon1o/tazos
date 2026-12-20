@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tazos</title>
+<meta name="claude:search" content="Tazos é un xogo de tazos en liña: cada xogador debuxa os seus propios tazos, abre un sobre semanal coa colección feita pola comunidade e xoga partidas contra outras persoas apostando tazos. Lánzase un tazo sobre un monte boca abaixo e os que dan a volta son teus. Ten o aire dun patio de colexio de noite baixo unha farola, con tazos de plástico realistas e xestos máxicos para lanzar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: recreo á noite, sereno e un pouco máxico; luz de farola sobre asfalto.
+   IDEA: o patio do colexio de noite; os tazos son obxectos de plástico reais, con brillo e sombra.
+   PICTURE: a mesa cenital de asfalto co círculo de giz e o monte de tazos baixo a farola.
+   COLOUR/TYPE: noite #101418, asfalto #1c2127, farol #f2b25c, giz #e8e2d4, coral #e2614b, auga #3f9e96; Archivo expandida + Manrope.
+   LAYOUT: cabeceira escura con luz cálida, lapelas en píldora, tarxetas de asfalto; a mesa ocupa toda a pantalla.
+   ESTILO (ficha de arte): cenital puro; tazos PLANOS (cores lisas, sen degradados nin brillos), sombra plana desprazada; ao voltear, o tazo estréitase coma unha moeda; ambiente con luz de farola e ruído no asfalto. */
+:root{color-scheme:dark;--bg:#101418;--asf:#1c2127;--asf2:#262c33;--line:#ffffff14;--ink:#eef0f2;--mute:#9aa3ad;--lamp:#f2b25c;--lamp2:#ffd79a;--chalk:#e8e2d4;--red:#e2614b;--red2:#b8432f;--teal:#3f9e96;--card:#1a1f25}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(120% 60% at 20% -10%,#f2b25c22,transparent 60%),var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-attachment:fixed}
+h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;font-stretch:118%;font-weight:800;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:44px;border-radius:999px;border:1px solid #ffffff1f;background:linear-gradient(#2c333b,#21272e);color:var(--ink);padding:8px 18px;box-shadow:0 1px 0 #ffffff14 inset,0 4px 10px #0006;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+button:focus-visible,input:focus-visible,label:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.pri{background:linear-gradient(#ea735d,var(--red) 55%,var(--red2));border-color:#ffb19f55;color:#fff8f2}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(70% 140% at 15% 0%,#f2b25c30,transparent 65%),linear-gradient(#151a1f,#101418)}
+.hd{position:relative;display:flex;align-items:center;gap:10px 22px;padding-block:22px 18px;flex-wrap:wrap}
+@media(max-height:760px){.hd{padding-block:12px 10px}.logo{font-size:42px!important}.hd p{display:none}nav{padding-top:10px}}
+@media(max-width:520px){.hd p{order:3;flex-basis:100%;font-size:14px}}
+.logo{font-size:clamp(46px,9vw,74px);font-weight:900;font-stretch:125%;letter-spacing:-.03em;background:linear-gradient(170deg,#fff3dc 10%,var(--lamp2) 45%,var(--lamp) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #f2b25c55) drop-shadow(0 6px 10px #0008)}
+.hd p{margin:0;color:var(--mute);max-width:32ch;line-height:1.35}
+.lang{margin-left:auto;position:relative;flex:none}
+.lang>button{padding:8px 10px}
+.flag{width:32px;height:21px;display:block;border-radius:3px;box-shadow:0 0 0 1px #0006,0 2px 4px #0008}
+.lang ul{position:absolute;right:0;top:54px;list-style:none;margin:0;padding:8px;background:#1f252c;border:1px solid var(--line);border-radius:14px;z-index:20;display:grid;gap:6px;box-shadow:0 12px 30px #000a}
+.lang ul button{padding:6px 8px}
+nav{display:flex;gap:8px;padding:16px 0 6px;overflow-x:auto}
+nav button{flex:none;font-size:15px}
+nav button[aria-selected=true]{background:linear-gradient(#ffd79a,var(--lamp));color:#2a1d0c;border-color:#ffe3b5}
+.status{margin:8px 0 0;color:var(--mute)}
+</style>
+<header><div class="wrap hd">
+  <h1 class="logo">Tazos</h1>
+  <p data-t="sub">Tazos debuxados pola xente. Xoga, gaña, colecciona.</p>
+  <div class="lang"><button id="langBtn" aria-label="Idioma" aria-expanded="false"></button><ul id="langList" class="hide"></ul></div>
+</div></header>
+<div class="wrap">
+  <nav role="tablist" id="tabs">
+    <button data-v="xogar" aria-selected="true" data-t="tab_play">Xogar</button>
+    <button data-v="tazeira" aria-selected="false" data-t="tab_col">Tazeira</button>
+    <button data-v="taller" aria-selected="false" data-t="tab_draw">Taller</button>
+    <button data-v="sobre" aria-selected="false" data-t="tab_pack">Sobre</button>
+  </nav>
+  <p class="status" id="status" data-t="loading">Conectando co patio…</p>
+</div>
+
+<style>
+.card{background:linear-gradient(#1f252c,#191e24);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);margin:14px 0;box-shadow:0 1px 0 #ffffff0d inset,0 18px 40px #0007}
+.card h2{font-size:clamp(24px,4.6vw,34px);margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.list{display:grid;gap:10px;margin-top:10px}
+.it{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.it b{font-weight:800}.it .sp{flex:1}
+.it.turn{border-color:#f2b25c66;background:linear-gradient(90deg,#f2b25c1f,transparent)}
+.mute{color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.heroPic{aspect-ratio:1.2;border-radius:18px;position:relative;overflow:hidden;background:radial-gradient(60% 70% at 40% 35%,#f2b25c2e,transparent 70%),radial-gradient(#ffffff0c 1px,transparent 1.5px) 0 0/6px 6px,#20262c;box-shadow:0 0 0 1px var(--line) inset}
+@media(max-width:600px){.hero{grid-template-columns:1fr}}
+</style>
+<main class="wrap">
+<section id="v-xogar">
+  <div class="card hero">
+    <div>
+      <div class="row"><button class="pri" id="bChallenge" data-t="challenge">Retar a alguén</button><button id="bPractice" data-t="practice">Práctica contra a CPU</button></div>
+      <h2 data-t="how_t" style="margin-top:18px">Como se xoga</h2>
+      <p data-t="how"></p>
+      <p class="mute" data-t="how2"></p>
+    </div>
+    <div class="heroPic" id="heroPic" aria-hidden="true"></div>
+  </div>
+  <div class="card"><h2 data-t="my_list">As túas partidas</h2><div class="list" id="myList"></div></div>
+  <div class="card"><h2 data-t="open_list">Retos abertos</h2><div class="list" id="openList"></div></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px;margin-top:12px}
+.cell{display:grid;justify-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;background:none;border:0;box-shadow:none;padding:4px;min-height:0;border-radius:16px}
+.cell small{color:var(--mute);font-weight:600}
+.cell.sel .tz{box-shadow:0 0 0 3px var(--lamp),0 0 22px #f2b25c88}
+.cell.lk{opacity:.45}
+.tz{flex:none;width:84px;aspect-ratio:1;border-radius:50%;position:relative;padding:8%;background:#ece6da;box-shadow:0 0 0 1.5px #14161c4d inset,0 4px 0 #b8b0a2,5px 9px 0 #06080c59}
+.tz .fc{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#2a3038;position:relative}
+.tz .fc::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px #14161c47 inset;pointer-events:none}
+.tz .fc>*{width:100%;height:100%;display:block;object-fit:cover}
+.tz.r-b{background:conic-gradient(from 200deg,#c9b6e8,#a6d8d0,#e9d7a6,#e7b3c2,#b4c6ea,#c9b6e8);box-shadow:0 0 0 1.5px #14161c4d inset,0 4px 0 #9d8fc0,5px 9px 0 #06080c59}
+.tz.r-o{padding:11%;background:#d4a24c;box-shadow:0 0 0 1.5px #14161c4d inset,0 7px 0 #946c2a,6px 12px 0 #06080c59}
+.tz.back .fc{background:repeating-radial-gradient(circle,#1f5563 0 9%,#245f6e 9% 11%);display:grid;place-items:center;container-type:inline-size}
+.tz.back .fc span{font-family:Archivo,sans-serif;font-weight:900;font-stretch:125%;color:#e8b25a;font-size:15cqw;letter-spacing:-.03em;text-shadow:1px 2px 0 #163f4a}
+</style>
+<section id="v-tazeira" class="hide">
+  <div class="card"><div class="row"><h2 data-t="col_t">A túa tazeira</h2><span class="sp"></span><b id="colCount"></b></div>
+  <p class="mute" data-t="col_help">Tes un máximo de 40 tazos. Toca un para velo grande.</p>
+  <div class="grid" id="colGrid"></div></div>
+</section>
+
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:700px){.studio{grid-template-columns:1fr}}
+.cvWrap{width:min(100%,360px,40vh);aspect-ratio:1;border-radius:50%;padding:14px;margin:0 auto;background:#ece6da;box-shadow:0 6px 0 #b8b0a2,8px 16px 0 #06080c59}
+#cv{width:100%;height:100%;display:block;border-radius:50%;touch-action:none;box-shadow:0 0 0 2px #14161c47}
+.pal{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.sw{width:38px;height:38px;min-height:0;border-radius:50%;padding:0;border:0;box-shadow:0 1px 0 #ffffff40 inset,0 3px 6px #0009}
+.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--lamp)}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;border:1px solid #ffffff24;border-radius:12px;padding:8px 12px;width:100%;background:#12161a;color:var(--ink)}
+.lbl{font-weight:800;margin:14px 0 4px;display:block}
+.fb{display:inline-flex;align-items:center;min-height:44px;border-radius:999px;border:1px solid #ffb19f55;background:linear-gradient(#ea735d,var(--red) 55%,var(--red2));color:#fff8f2;padding:8px 18px;font-weight:700;box-shadow:0 4px 10px #0006;cursor:pointer}
+input[type=range]{accent-color:var(--lamp)}
+</style>
+<section id="v-taller" class="hide">
+  <div class="card">
+    <h2 data-t="draw_t">Debuxa un tazo</h2>
+    <p class="mute" id="drawLeft"></p>
+    <div class="studio">
+      <div class="cvWrap"><canvas id="cv" width="360" height="360"></canvas></div>
+      <div>
+        <span class="lbl" data-t="color">Cor</span><div class="pal" id="pal"></div>
+        <span class="lbl" data-t="brush">Pincel</span>
+        <div class="row" id="sizes"></div>
+        <div class="row" style="margin-top:10px"><label class="fb" tabindex="0"><input type="file" id="fPhoto" accept="image/*" hidden><span data-t="photo">Foto</span></label><button id="bMove" class="hide" data-t="move">Mover foto</button><button id="bBg" data-t="bg">Fondo</button><button id="bEr" data-t="eraser">Goma</button><button id="bUndo" data-t="undo">Desfacer</button><button id="bClr" data-t="clear">Borrar</button></div>
+        <input type="range" id="zoom" class="hide" min="1" max="3" step="0.01" value="1" aria-label="zoom" style="width:100%;margin-top:12px;accent-color:var(--red)">
+        <p class="mute" data-t="photo_note"></p>
+        <label class="lbl" for="tzName" data-t="name">Nome</label><input type="text" id="tzName" maxlength="20">
+        <p class="mute" data-t="draw_help">O teu tazo vai para a túa tazeira e entra na colección da semana que vén.</p>
+        <button class="pri" id="bSave" data-t="save">Acuñar tazo</button> <span id="saveMsg" style="font-weight:900"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.bag{position:relative;max-width:400px;margin:14px auto;padding:28px 22px 24px;text-align:center;border-radius:10px;color:#eaf3f1;background:linear-gradient(105deg,#ffffff00 30%,#ffffff2a 45%,#ffffff00 60%),linear-gradient(160deg,#2e7f86,#1a4d57 55%,#123842);box-shadow:0 1px 0 #ffffff40 inset,0 22px 40px #000b}
+.bag::before,.bag::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#ffffff26 0 3px,#0000002e 3px 6px)}
+.bag::before{top:0;border-radius:10px 10px 0 0}.bag::after{bottom:0;border-radius:0 0 10px 10px}
+.bag .big{font-size:50px;font-weight:900;font-stretch:125%;background:linear-gradient(170deg,#fff3dc,var(--lamp));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px #0008)}
+.reveal{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:16px 0;perspective:700px}
+.flip{width:100px;aspect-ratio:1;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);background:none;border:0;box-shadow:none;padding:0;border-radius:50%}
+.flip.up{transform:rotateY(180deg)}
+.flip>.tz{position:absolute;inset:0;width:100%;backface-visibility:hidden}
+.flip>.tz.front{transform:rotateY(180deg)}
+</style>
+<section id="v-sobre" class="hide">
+  <div class="card">
+    <h2 data-t="pack_t">Colección da semana</h2>
+    <p data-t="pack_help">Cada semana sae unha colección cos tazos que debuxou a xente a semana anterior. Podes abrir un sobre de 3 tazos por semana.</p>
+    <div class="bag"><div class="big">Tazos</div><b id="weekLbl"></b><div class="reveal" id="reveal"></div><button class="pri" id="bOpen" data-t="pack_open">Abrir sobre</button><p id="packMsg" style="font-weight:900;margin:10px 0 0"></p></div>
+    <h3 style="font-size:24px;margin-top:20px" data-t="in_pack">Nesta colección</h3>
+    <p class="mute" id="poolNote"></p>
+    <div class="grid" id="poolGrid"></div>
+  </div>
+</section>
+</main>
+
+<style>
+#mesa{position:fixed;inset:0;z-index:40;background:#14181c;color:var(--ink);display:grid;grid-template-rows:auto 1fr auto}
+.side{position:relative;display:flex;align-items:center;gap:12px;padding:6px max(4vw,14px);background:linear-gradient(#0e1114e6,#0e1114b3);border-bottom:1px solid var(--line)}
+#sideMe{border-top:1px solid var(--line);border-bottom:0}
+.side b{font-size:17px}.side .sp{flex:1}.side>span>.tz{width:36px}
+.pile{display:flex;align-items:center}.pile .tz{width:36px;margin-left:-14px;box-shadow:0 3px 6px #000a}
+.ring{position:relative;min-height:240px}
+#mc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.msg{position:absolute;top:7%;left:0;right:0;text-align:center;font-family:Archivo,sans-serif;font-weight:900;font-stretch:120%;font-size:clamp(26px,6.5vw,44px);letter-spacing:-.02em;color:var(--lamp2);text-shadow:0 0 22px #f2b25c99,0 4px 10px #000c;pointer-events:none;z-index:35}
+.ctl{position:relative;display:grid;gap:6px;justify-items:center;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:#0e1114}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:36}.tools button{min-height:40px;padding:4px 12px;font-size:13px;background:#0e1114cc}
+#bSnd[aria-pressed=false] #sndW{opacity:.15}
+#hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:92%;margin:0;text-align:center;font-size:13px;line-height:1.35;color:#d9dde2;background:#0e1114bf;padding:6px 14px;border-radius:999px;pointer-events:none;z-index:35}
+.alt button[aria-pressed=true]{background:linear-gradient(#ffd79a,var(--lamp));color:#2a1d0c;border-color:#ffe3b5}
+.tech{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px 2px 6px}
+.tech button{flex:none;display:grid;justify-items:center;gap:1px;padding:4px 8px;min-height:0;font-size:12px;border-radius:14px;background:#ffffff08;box-shadow:none}
+.tech svg{width:24px;height:24px;filter:drop-shadow(0 0 4px #f2b25c99)}
+.demo{width:150px;height:150px;margin:0 auto;display:block;border-radius:50%;background:radial-gradient(circle,#f2b25c1f,transparent 70%)}
+.demo path{stroke-dasharray:400;stroke-dashoffset:400;animation:trace 1.8s ease-in-out infinite;filter:drop-shadow(0 0 4px #f2b25c)}
+@keyframes trace{to{stroke-dashoffset:0}}
+.bar{height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--lamp))}
+#mesaInfo{font-weight:600;text-align:center;color:var(--mute);margin:0;max-width:100%;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl .row{justify-content:center}
+</style>
+<div id="mesa" class="hide">
+  <div class="side" id="sideOpp"></div>
+  <div class="ring"><canvas id="mc"></canvas><div class="msg" id="msg"></div><div class="tools"><button id="bSnd" aria-label="Son" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sndW" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="bQuit" data-t="close">Pechar</button></div><p id="hint"></p></div>
+  <div><div class="side" id="sideMe"></div>
+  <div class="ctl"><p id="mesaInfo"></p><div class="tech" id="tech"></div><div class="row alt"><button id="bStand" aria-pressed="false" data-t="stand">De pé</button><button id="bCrouch" aria-pressed="true" data-t="crouch">Agachado</button><button id="bReplay" class="hide" data-t="replay">Repetición</button><button id="bAgain" class="pri hide" data-t="again">Outra partida</button></div></div></div>
+</div>
+
+<style>
+#modal{position:fixed;inset:0;z-index:60;background:#05070acc;backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+#modal .card{max-width:640px;width:100%;max-height:90vh;overflow:auto;margin:0}
+.bigtz{display:grid;justify-items:center;gap:10px;text-align:center}
+.bigtz .tz{width:min(64vw,240px)}
+</style>
+<div id="modal" class="hide"><div class="card" id="mbox"></div></div>
+
+<script>
+{
+/* ---------- textos ---------- */
+const L={
+gl:{name_q:"Como te chamas no patio?",name_help:"Así te verán as outras persoas nos retos e na colección.",replay:"Repetición",again:"Outra partida",how:"Cada quen aposta tazos boca abaixo nun monte. Por quendas, lanzas o teu lanzador debuxando un xesto sobre a mesa: os tazos que dean a volta son teus e o resto vólvese apilar. Xógase ata baleirar o monte.",throws:"Lanzamento {n} · no monte {k}",draw_g:"Debuxa un xesto sobre a mesa e remata enriba do monte. Canto máis rápido, máis forte.",stand:"De pé",crouch:"Agachado",grim:"Xestos",acc:"Puntería",flp:"Volteo",fx:"con efecto",short:"Xesto moi curto: debuxa máis",t_dardo:"Dardo",t_slap:"Labazada",t_drop:"Caída",t_tira:"Tirabuzón",t_remo:"Remuíño",t_torpe:"Tiro torpe",d_dardo:"Unha liña recta. Equilibrado e case sen xiro.",d_slap:"Un zigzag. Moita puntería, volteo medio.",d_drop:"Unha uve: abaixo e arriba. Bo en todo.",d_tira:"Unha espiral de dúas voltas. Moito xiro e volteo, pouca puntería. O sentido marca o efecto.",d_remo:"Un círculo. Xiro que esparexe o monte.",d_torpe:"O que sae cando o xesto non se recoñece. Pouca puntería.",alt_help:"De pé: máis forza, menos puntería. Agachado: ao revés.",sub:"Tazos debuxados pola xente. Xoga, gaña, colecciona.",tab_play:"Xogar",tab_col:"Tazeira",tab_draw:"Taller",tab_pack:"Sobre",loading:"Conectando co patio…",offline:"Sen conexión co patio: podes practicar contra a CPU e debuxar, pero non gardar nin xogar en liña.",online:"No patio. Es {n}.",how_t:"Como se xoga",challenge:"Retar a alguén",practice:"Práctica contra a CPU",my_list:"As túas partidas",open_list:"Retos abertos",none_open:"Non hai retos abertos doutra xente. Crea ti un!",none_mine:"Aínda non tes partidas.",accept:"Aceptar",cancel:"Retirar",play:"Entrar",your_turn:"A túa quenda",waiting_for:"Quenda de {n}",waiting:"Agardando rival",finished:"Rematada",stake:"Aposta: {n} tazos",pick_stake:"Escolle {n} tazos para apostar",pick_launcher:"Escolle o teu lanzador (non se arrisca)",stake_n:"Cantos tazos apostades cada un?",confirm:"Confirmar",close:"Pechar",throw:"LANZAR",tap_power:"Toca para fixar a forza",tap_aim:"Toca cando a mira estea no centro",perfect:"PERFECTO!",good:"Bo golpe!",meh:"Regular",miss:"Case nada",flipped:"{n} dan a volta",you:"Ti",cpu:"CPU",won:"Gañaches!",lost:"Perdiches…",tie:"Empate",res:"Ti {a} · {b} rival",col_t:"A túa tazeira",col_help:"Tes un máximo de 40 tazos. Toca un para velo grande.",locked:"en xogo",draw_t:"Debuxa un tazo",draw_left:"Quédanche {n} de 2 debuxos esta semana.",draw_none:"Xa debuxaches os 2 tazos desta semana. Volve o luns!",color:"Cor",brush:"Pincel",bg:"Fondo",eraser:"Goma",undo:"Desfacer",clear:"Borrar",name:"Nome do tazo",draw_help:"O teu tazo vai para a túa tazeira e entra na colección da semana que vén.",save:"Acuñar tazo",saved:"Tazo acuñado!",empty_draw:"Debuxa algo primeiro.",pack_t:"Colección da semana",pack_help:"Cada semana sae unha colección cos tazos que debuxou a xente a semana anterior. Podes abrir un sobre de 3 tazos por semana.",pack_open:"Abrir sobre",pack_done:"Xa abriches o sobre desta semana. Volve o luns!",pack_tap:"Toca os tazos para darlles a volta",in_pack:"Nesta colección",pool_note:"{u} debuxados pola xente e {b} da Serie 0, a colección de mostra de Tazos.",week:"Semana {n}",full:"Tazeira chea (40). Xoga e perde algún!",need:"Precisas {n} tazos libres e un lanzador.",r_c:"Plástico",r_b:"Holográfico",r_o:"Groso",photo:"Foto",move:"Mover foto",photo_note:"Tamén podes facer o tazo cunha foto túa: arrástraa para encadrala e usa o zoom. Ollo: entra na colección pública, así que só fotos túas ou con permiso.",how2:"Case todos os tazos son de plástico normal. Algúns saen especiais: holográficos, que brillan, ou grosos, que pesan máis e golpean mellor como lanzador.",by:"por {n}",base:"Serie 0",have:"teño",cpu_note:"Práctica: non se gaña nin se perde nada.",offline_short:"Sen conexión",someone:"Alguén"},
+es:{name_q:"¿Cómo te llamas en el patio?",name_help:"Así te verán las demás personas en los retos y en la colección.",replay:"Repetición",again:"Otra partida",how:"Cada uno apuesta tazos boca abajo en un montón. Por turnos lanzas tu lanzador dibujando un gesto sobre la mesa: los tazos que se den la vuelta son tuyos y el resto se vuelve a apilar. Se juega hasta vaciar el montón.",throws:"Lanzamiento {n} · en el montón {k}",draw_g:"Dibuja un gesto sobre la mesa y termina encima del montón. Cuanto más rápido, más fuerte.",stand:"De pie",crouch:"Agachado",grim:"Gestos",acc:"Puntería",flp:"Volteo",fx:"con efecto",short:"Gesto muy corto: dibuja más",t_dardo:"Dardo",t_slap:"Bofetada",t_drop:"Caída",t_tira:"Tirabuzón",t_remo:"Remolino",t_torpe:"Tiro torpe",d_dardo:"Una línea recta. Equilibrado y casi sin giro.",d_slap:"Un zigzag. Mucha puntería, volteo medio.",d_drop:"Una uve: abajo y arriba. Bueno en todo.",d_tira:"Una espiral de dos vueltas. Mucho giro y volteo, poca puntería. El sentido marca el efecto.",d_remo:"Un círculo. Giro que esparce el montón.",d_torpe:"Lo que sale cuando el gesto no se reconoce. Poca puntería.",alt_help:"De pie: más fuerza, menos puntería. Agachado: al revés.",sub:"Tazos dibujados por la gente. Juega, gana, colecciona.",tab_play:"Jugar",tab_col:"Tacera",tab_draw:"Taller",tab_pack:"Sobre",loading:"Conectando con el patio…",offline:"Sin conexión con el patio: puedes practicar contra la CPU y dibujar, pero no guardar ni jugar en línea.",online:"En el patio. Eres {n}.",how_t:"Cómo se juega",challenge:"Retar a alguien",practice:"Práctica contra la CPU",my_list:"Tus partidas",open_list:"Retos abiertos",none_open:"No hay retos abiertos de otra gente. ¡Crea tú uno!",none_mine:"Aún no tienes partidas.",accept:"Aceptar",cancel:"Retirar",play:"Entrar",your_turn:"Tu turno",waiting_for:"Turno de {n}",waiting:"Esperando rival",finished:"Terminada",stake:"Apuesta: {n} tazos",pick_stake:"Elige {n} tazos para apostar",pick_launcher:"Elige tu lanzador (no se arriesga)",stake_n:"¿Cuántos tazos apostáis cada uno?",confirm:"Confirmar",close:"Cerrar",throw:"¡LANZAR!",tap_power:"Toca para fijar la fuerza",tap_aim:"Toca cuando la mira esté en el centro",perfect:"¡PERFECTO!",good:"¡Buen golpe!",meh:"Regular",miss:"Casi nada",flipped:"{n} se dan la vuelta",you:"Tú",cpu:"CPU",won:"¡Ganaste!",lost:"Perdiste…",tie:"Empate",res:"Tú {a} · {b} rival",col_t:"Tu tacera",col_help:"Tienes un máximo de 40 tazos. Toca uno para verlo grande.",locked:"en juego",draw_t:"Dibuja un tazo",draw_left:"Te quedan {n} de 2 dibujos esta semana.",draw_none:"Ya dibujaste los 2 tazos de esta semana. ¡Vuelve el lunes!",color:"Color",brush:"Pincel",bg:"Fondo",eraser:"Goma",undo:"Deshacer",clear:"Borrar",name:"Nombre del tazo",draw_help:"Tu tazo va a tu tacera y entra en la colección de la semana que viene.",save:"Acuñar tazo",saved:"¡Tazo acuñado!",empty_draw:"Dibuja algo primero.",pack_t:"Colección de la semana",pack_help:"Cada semana sale una colección con los tazos que dibujó la gente la semana anterior. Puedes abrir un sobre de 3 tazos por semana.",pack_open:"Abrir sobre",pack_done:"Ya abriste el sobre de esta semana. ¡Vuelve el lunes!",pack_tap:"Toca los tazos para darles la vuelta",in_pack:"En esta colección",pool_note:"{u} dibujados por la gente y {b} de la Serie 0, la colección de muestra de Tazos.",week:"Semana {n}",full:"Tacera llena (40). ¡Juega y pierde alguno!",need:"Necesitas {n} tazos libres y un lanzador.",r_c:"Plástico",r_b:"Holográfico",r_o:"Grueso",photo:"Foto",move:"Mover foto",photo_note:"También puedes hacer el tazo con una foto tuya: arrástrala para encuadrarla y usa el zoom. Ojo: entra en la colección pública, así que solo fotos tuyas o con permiso.",how2:"Casi todos los tazos son de plástico normal. Algunos salen especiales: holográficos, que brillan, o gruesos, que pesan más y golpean mejor como lanzador.",by:"por {n}",base:"Serie 0",have:"tengo",cpu_note:"Práctica: no se gana ni se pierde nada.",offline_short:"Sin conexión",someone:"Alguien"},
+ca:{name_q:"Com et dius al pati?",name_help:"Així et veuran les altres persones als reptes i a la col·lecció.",replay:"Repetició",again:"Una altra partida",how:"Cadascú aposta tazos cap per avall en una pila. Per torns llances el teu llançador dibuixant un gest sobre la taula: els tazos que es girin són teus i la resta es torna a apilar. Es juga fins a buidar la pila.",throws:"Llançament {n} · a la pila {k}",draw_g:"Dibuixa un gest sobre la taula i acaba damunt de la pila. Com més ràpid, més fort.",stand:"Dret",crouch:"Ajupit",grim:"Gestos",acc:"Punteria",flp:"Gir",fx:"amb efecte",short:"Gest massa curt: dibuixa més",t_dardo:"Dard",t_slap:"Bufetada",t_drop:"Caiguda",t_tira:"Tirabuixó",t_remo:"Remolí",t_torpe:"Tir maldestre",d_dardo:"Una línia recta. Equilibrat i gairebé sense gir.",d_slap:"Un zig-zag. Molta punteria, gir mitjà.",d_drop:"Una ve: avall i amunt. Bo en tot.",d_tira:"Una espiral de dues voltes. Molt de gir, poca punteria. El sentit marca l'efecte.",d_remo:"Un cercle. Gir que escampa la pila.",d_torpe:"El que surt quan el gest no es reconeix. Poca punteria.",alt_help:"Dret: més força, menys punteria. Ajupit: al revés.",sub:"Tazos dibuixats per la gent. Juga, guanya, col·lecciona.",tab_play:"Jugar",tab_col:"Col·lecció",tab_draw:"Taller",tab_pack:"Sobre",loading:"Connectant amb el pati…",offline:"Sense connexió amb el pati: pots practicar contra la CPU i dibuixar, però no desar ni jugar en línia.",online:"Al pati. Ets {n}.",how_t:"Com es juga",challenge:"Reptar algú",practice:"Pràctica contra la CPU",my_list:"Les teves partides",open_list:"Reptes oberts",none_open:"No hi ha reptes oberts d'altra gent. Crea'n tu un!",none_mine:"Encara no tens partides.",accept:"Acceptar",cancel:"Retirar",play:"Entrar",your_turn:"El teu torn",waiting_for:"Torn de {n}",waiting:"Esperant rival",finished:"Acabada",stake:"Aposta: {n} tazos",pick_stake:"Tria {n} tazos per apostar",pick_launcher:"Tria el teu llançador (no s'arrisca)",stake_n:"Quants tazos aposteu cadascú?",confirm:"Confirmar",close:"Tancar",throw:"LLANÇAR!",tap_power:"Toca per fixar la força",tap_aim:"Toca quan la mira sigui al centre",perfect:"PERFECTE!",good:"Bon cop!",meh:"Regular",miss:"Gairebé res",flipped:"{n} es giren",you:"Tu",cpu:"CPU",won:"Has guanyat!",lost:"Has perdut…",tie:"Empat",res:"Tu {a} · {b} rival",col_t:"La teva col·lecció",col_help:"Tens un màxim de 40 tazos. Toca'n un per veure'l gran.",locked:"en joc",draw_t:"Dibuixa un tazo",draw_left:"Et queden {n} de 2 dibuixos aquesta setmana.",draw_none:"Ja has dibuixat els 2 tazos d'aquesta setmana. Torna dilluns!",color:"Color",brush:"Pinzell",bg:"Fons",eraser:"Goma",undo:"Desfer",clear:"Esborrar",name:"Nom del tazo",draw_help:"El teu tazo va a la teva col·lecció i entra a la col·lecció de la setmana que ve.",save:"Encunyar tazo",saved:"Tazo encunyat!",empty_draw:"Dibuixa alguna cosa primer.",pack_t:"Col·lecció de la setmana",pack_help:"Cada setmana surt una col·lecció amb els tazos que va dibuixar la gent la setmana anterior. Pots obrir un sobre de 3 tazos per setmana.",pack_open:"Obrir sobre",pack_done:"Ja has obert el sobre d'aquesta setmana. Torna dilluns!",pack_tap:"Toca els tazos per girar-los",in_pack:"En aquesta col·lecció",pool_note:"{u} dibuixats per la gent i {b} de la Sèrie 0, la col·lecció de mostra de Tazos.",week:"Setmana {n}",full:"Col·lecció plena (40). Juga i perd-ne algun!",need:"Necessites {n} tazos lliures i un llançador.",r_c:"Plàstic",r_b:"Hologràfic",r_o:"Gruixut",photo:"Foto",move:"Moure foto",photo_note:"També pots fer el tazo amb una foto teva: arrossega-la per enquadrar-la i fes servir el zoom. Compte: entra a la col·lecció pública, així que només fotos teves o amb permís.",how2:"Gairebé tots els tazos són de plàstic normal. Alguns surten especials: hologràfics, que brillen, o gruixuts, que pesen més i colpegen millor com a llançador.",by:"per {n}",base:"Sèrie 0",have:"tinc",cpu_note:"Pràctica: no es guanya ni es perd res.",offline_short:"Sense connexió",someone:"Algú"},
+eu:{name_q:"Nola deitzen zara jolastokian?",name_help:"Horrela ikusiko zaituzte besteek erronketan eta bilduman.",replay:"Errepikapena",again:"Beste partida bat",how:"Bakoitzak tazoak apustu egiten ditu buruz behera pila batean. Txandaka zure jaurtitzailea botatzen duzu mahai gainean keinu bat marraztuz: buelta ematen duten tazoak zureak dira eta gainerakoak berriro pilatzen dira. Pila hustu arte jokatzen da.",throws:"{n}. jaurtiketa · pilan {k}",draw_g:"Marraztu keinu bat mahai gainean eta amaitu pilaren gainean. Zenbat eta azkarrago, orduan eta indartsuago.",stand:"Zutik",crouch:"Makurtuta",grim:"Keinuak",acc:"Punteria",flp:"Buelta",fx:"efektuarekin",short:"Keinu laburregia: marraztu gehiago",t_dardo:"Dardoa",t_slap:"Zaplada",t_drop:"Erorketa",t_tira:"Kiribila",t_remo:"Zurrunbiloa",t_torpe:"Jaurtiketa traketsa",d_dardo:"Lerro zuzen bat. Orekatua, ia birarik gabe.",d_slap:"Sigi-saga bat. Punteria handia, buelta ertaina.",d_drop:"Uve bat: behera eta gora. Ona denetan.",d_tira:"Bi buelta dituen kiribila. Bira eta buelta asko, punteria gutxi. Noranzkoak efektua ematen du.",d_remo:"Zirkulu bat. Pila sakabanatzen duen bira.",d_torpe:"Keinua ezagutzen ez denean ateratzen dena. Punteria gutxi.",alt_help:"Zutik: indar gehiago, punteria gutxiago. Makurtuta: alderantziz.",sub:"Jendeak marraztutako tazoak. Jokatu, irabazi, bildu.",tab_play:"Jokatu",tab_col:"Bilduma",tab_draw:"Tailerra",tab_pack:"Gutunazala",loading:"Jolastokira konektatzen…",offline:"Jolastokirako konexiorik gabe: CPUren aurka entrenatu eta marraztu dezakezu, baina ezin duzu gorde ezta sarean jokatu ere.",online:"Jolastokian. {n} zara.",how_t:"Nola jokatzen da",challenge:"Norbait desafiatu",practice:"CPUren aurkako entrenamendua",my_list:"Zure partidak",open_list:"Erronka irekiak",none_open:"Ez dago besteen erronka irekirik. Sortu zuk bat!",none_mine:"Oraindik ez duzu partidarik.",accept:"Onartu",cancel:"Kendu",play:"Sartu",your_turn:"Zure txanda",waiting_for:"{n}(r)en txanda",waiting:"Aurkariaren zain",finished:"Amaituta",stake:"Apustua: {n} tazo",pick_stake:"Aukeratu {n} tazo apustu egiteko",pick_launcher:"Aukeratu zure jaurtitzailea (ez da arriskatzen)",stake_n:"Zenbat tazo apustu egiten duzue bakoitzak?",confirm:"Baieztatu",close:"Itxi",throw:"BOTA!",tap_power:"Ukitu indarra finkatzeko",tap_aim:"Ukitu mira erdian dagoenean",perfect:"BIKAIN!",good:"Kolpe ona!",meh:"Hala-holakoa",miss:"Ia ezer ez",flipped:"{n}k buelta ematen dute",you:"Zu",cpu:"CPU",won:"Irabazi duzu!",lost:"Galdu duzu…",tie:"Berdinketa",res:"Zu {a} · {b} aurkaria",col_t:"Zure bilduma",col_help:"Gehienez 40 tazo dituzu. Ukitu bat handian ikusteko.",locked:"jokoan",draw_t:"Marraztu tazo bat",draw_left:"Aste honetan 2tik {n} marrazki geratzen zaizkizu.",draw_none:"Aste honetako 2 tazoak marraztu dituzu jada. Itzuli astelehenean!",color:"Kolorea",brush:"Pintzela",bg:"Hondoa",eraser:"Borragoma",undo:"Desegin",clear:"Ezabatu",name:"Tazoaren izena",draw_help:"Zure tazoa zure bildumara doa eta datorren asteko bilduman sartzen da.",save:"Tazoa enkainatu",saved:"Tazoa sortuta!",empty_draw:"Marraztu zerbait lehenik.",pack_t:"Asteko bilduma",pack_help:"Astero bilduma bat ateratzen da jendeak aurreko astean marraztutako tazoekin. Astean 3 tazoko gutunazal bat ireki dezakezu.",pack_open:"Gutunazala ireki",pack_done:"Aste honetako gutunazala ireki duzu jada. Itzuli astelehenean!",pack_tap:"Ukitu tazoak buelta emateko",in_pack:"Bilduma honetan",pool_note:"{u} jendeak marraztuak eta {b} 0 Seriekoak, Tazosen erakusketa bilduma.",week:"{n}. astea",full:"Bilduma beteta (40). Jokatu eta galdu batenbat!",need:"{n} tazo libre eta jaurtitzaile bat behar dituzu.",r_c:"Plastikoa",r_b:"Holografikoa",r_o:"Lodia",photo:"Argazkia",move:"Argazkia mugitu",photo_note:"Zure argazki batekin ere egin dezakezu tazoa: arrastatu enkoadratzeko eta erabili zooma. Kontuz: bilduma publikoan sartzen da, beraz zure argazkiak edo baimenarekin soilik.",how2:"Tazo ia guztiak plastiko arruntekoak dira. Batzuk bereziak dira: holografikoak, distira dutenak, edo lodiak, astunagoak eta jaurtitzaile gisa hobeto jotzen dutenak.",by:"egilea: {n}",base:"0 Seriea",have:"badut",cpu_note:"Entrenamendua: ez da ezer irabazten ez galtzen.",offline_short:"Konexiorik gabe",someone:"Norbait"}};
+const FL={gl:'<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 0H5L30 16.7V20H25L0 3.3Z" fill="#0b8fd1"/></svg>',es:'<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>',ca:'<svg class="flag" viewBox="0 0 30 18"><rect width="30" height="18" fill="#fcdd09"/><g fill="#da121a"><rect y="2" width="30" height="2"/><rect y="6" width="30" height="2"/><rect y="10" width="30" height="2"/><rect y="14" width="30" height="2"/></g></svg>',eu:'<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#d52b1e"/><path d="M0 0L30 20M30 0L0 20" stroke="#009b48" stroke-width="3"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="3"/></svg>'};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=L[ls.get('plaf-lang')]?ls.get('plaf-lang'):'gl';
+const T=(k,o)=>{let s=(L[lang][k]??L.gl[k]??k);if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- utilidades ---------- */
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function isoWeek(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day+3);const y=d.getFullYear();const f=new Date(y,0,4);const w=1+Math.round(((d-f)/864e5-3+((f.getDay()+6)%7))/7);return y+'-W'+String(w).padStart(2,'0')}
+const WK=isoWeek(new Date()),PWK=isoWeek(new Date(Date.now()-7*864e5));
+const rollR=r=>{const x=(r||Math.random)();return x<.05?'o':x<.15?'b':'c'};
+const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const okImg=s=>typeof s==='string'&&/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s);
+const MAX=40;
+
+/* ---------- Serie 0: tazos de mostra xerados ---------- */
+const BN=["Bubo","Zirri","Tolo","Mixi","Grum","Pepla","Xuxo","Bolo","Fiu","Kroc","Nini","Rabo","Puf","Lula","Tixo","Brum","Coco","Zas","Mumu","Pipo","Ramo","Ñaca","Uli","Trus"];
+const svgCache={};
+function mixC(a,b,t){const p=x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)),A=p(a),B=p(b);return '#'+A.map((v,k)=>Math.round(v+(B[k]-v)*t).toString(16).padStart(2,'0')).join('')}
+const dkC=(c,t)=>mixC(c,'#1b2440',t),ltC=(c,t)=>mixC(c,'#fff1cf',t);
+const SPAL=[['#1f4a5a','#e2614b','#2b1a14'],['#4a2d4f','#e8b84a','#2a1a0c'],['#c08a3e','#3f6f8c','#14222c'],['#3e5c45','#e79aa6','#3a1820'],['#3c5a80','#f0c36a','#3a240c'],['#a24b36','#8fd1b8','#163a32'],['#d6c3a0','#5a7fb8','#1a2440'],['#22303f','#b8cf5a','#25300c'],['#6b4a7a','#9fd3c7','#183632'],['#2e5f5a','#f29a76','#3a1a10'],['#5b3b2a','#b49ad6','#24183a'],['#2c3e5c','#e8d27a','#3a300c']];
+function baseSVG(i){if(svgCache[i])return svgCache[i];const r=rng(i*977+13),P=SPAL[(i+Math.floor(i/12)*5)%SPAL.length],id='s'+i;
+ const bg=P[0],bc=P[1],ir=P[2],rx=28+r()*5,ry=rx*(.86+r()*.12),cy=60,t=i%4,ne=1+Math.floor(r()*3),m=Math.floor(r()*3);
+ const body=`M50 ${cy-ry}C${50+rx*.92} ${cy-ry} ${50+rx} ${cy-ry*.25} ${50+rx} ${cy+ry*.18}C${50+rx} ${cy+ry*.86} ${50+rx*.52} ${cy+ry} 50 ${cy+ry}C${50-rx*.52} ${cy+ry} ${50-rx} ${cy+ry*.86} ${50-rx} ${cy+ry*.18}C${50-rx} ${cy-ry*.25} ${50-rx*.92} ${cy-ry} 50 ${cy-ry}Z`;
+ let s=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>
+<radialGradient id="${id}a" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="${ltC(bg,.28)}"/><stop offset=".55" stop-color="${bg}"/><stop offset="1" stop-color="${dkC(bg,.45)}"/></radialGradient>
+<radialGradient id="${id}b" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="${ltC(bc,.55)}"/><stop offset=".42" stop-color="${bc}"/><stop offset="1" stop-color="${dkC(bc,.42)}"/></radialGradient>
+<radialGradient id="${id}c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}d" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="${ltC(ir,.5)}"/><stop offset="1" stop-color="${ir}"/></radialGradient>
+<linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8cdd8"/><stop offset=".4" stop-color="#fbfbfd"/><stop offset="1" stop-color="#eef0f4"/></linearGradient>
+<clipPath id="${id}k"><path d="${body}"/></clipPath></defs>
+<rect width="100" height="100" fill="url(#${id}a)"/>`;
+ for(let k=1;k<5;k++)s+=`<circle cx="50" cy="50" r="${k*11}" fill="none" stroke="${ltC(bg,.6)}" stroke-opacity="${.09-k*.012}" stroke-width="5"/>`;
+ s+=`<ellipse cx="53" cy="${cy+ry*.92}" rx="${rx*1.05}" ry="${ry*.32}" fill="url(#${id}c)"/>`;
+ const ear=(d)=>`<path d="${d}" fill="url(#${id}b)"/>`;
+ if(t===0)s+=ear(`M${50-rx*.75} ${cy-ry*.45}Q${46-rx} ${cy-ry*1.5} ${50-rx*.15} ${cy-ry*.92}Z`)+ear(`M${50+rx*.75} ${cy-ry*.45}Q${54+rx} ${cy-ry*1.5} ${50+rx*.15} ${cy-ry*.92}Z`)+`<path d="M${50-rx*.6} ${cy-ry*.6}Q${48-rx*.8} ${cy-ry*1.2} ${50-rx*.3} ${cy-ry*.88}Z" fill="${dkC(bc,.25)}" opacity=".6"/><path d="M${50+rx*.6} ${cy-ry*.6}Q${52+rx*.8} ${cy-ry*1.2} ${50+rx*.3} ${cy-ry*.88}Z" fill="${dkC(bc,.25)}" opacity=".6"/>`;
+ if(t===1)for(let k=0;k<5;k++){const a=Math.PI*(1.15+k*.175),x1=50+rx*.92*Math.cos(a-.17),y1=cy+ry*.92*Math.sin(a-.17),x2=50+(rx+10)*Math.cos(a),y2=cy+(ry+10)*Math.sin(a),x3=50+rx*.92*Math.cos(a+.17),y3=cy+ry*.92*Math.sin(a+.17);s+=ear(`M${x1} ${y1}Q${(x1+x2)/2-1} ${(y1+y2)/2} ${x2} ${y2}Q${(x3+x2)/2+1} ${(y3+y2)/2} ${x3} ${y3}Z`)}
+ if(t===2)s+=`<path d="M52 ${cy-ry+2}Q58 ${cy-ry-14} 66 ${cy-ry-12}" fill="none" stroke="${dkC(bc,.3)}" stroke-width="2.4" stroke-linecap="round"/><circle cx="66" cy="${cy-ry-12}" r="9" fill="#ffd79a" opacity=".25"/><circle cx="66" cy="${cy-ry-12}" r="4.5" fill="#ffe7b8"/><circle cx="64.6" cy="${cy-ry-13.4}" r="1.5" fill="#fff"/>`;
+ if(t===3)s+=`<circle cx="${50-rx*.72}" cy="${cy-ry*.72}" r="${rx*.34}" fill="url(#${id}b)"/><circle cx="${50+rx*.72}" cy="${cy-ry*.72}" r="${rx*.34}" fill="url(#${id}b)"/><circle cx="${50-rx*.72}" cy="${cy-ry*.72}" r="${rx*.17}" fill="${dkC(bc,.3)}" opacity=".55"/><circle cx="${50+rx*.72}" cy="${cy-ry*.72}" r="${rx*.17}" fill="${dkC(bc,.3)}" opacity=".55"/>`;
+ s+=`<path d="${body}" fill="url(#${id}b)"/><g clip-path="url(#${id}k)"><ellipse cx="${50+rx*.55}" cy="${cy+ry*.55}" rx="${rx*.95}" ry="${ry*.8}" fill="${dkC(bc,.5)}" opacity=".28"/><ellipse cx="50" cy="${cy+ry*.55}" rx="${rx*.55}" ry="${ry*.42}" fill="${ltC(bc,.5)}" opacity=".35"/><ellipse cx="${50-rx*.38}" cy="${cy-ry*.55}" rx="${rx*.32}" ry="${ry*.16}" fill="#fff" opacity=".35" transform="rotate(-24 ${50-rx*.38} ${cy-ry*.55})"/></g>`;
+ s+=`<path d="M${50+rx*.97} ${cy+ry*.25}A${rx} ${ry} 0 0 1 ${50+rx*.25} ${cy+ry*.97}" fill="none" stroke="#cfe6ff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>`;
+ const ey=cy-ry*.12;
+ for(let k=0;k<ne;k++){const ex=ne===1?50:ne===2?50+(k?10:-10):50+(k-1)*12.5,er=ne===1?10:ne===2?7.5:6;
+  s+=`<circle cx="${ex+.6}" cy="${ey+1.2}" r="${er+.8}" fill="${dkC(bc,.55)}" opacity=".35"/><circle cx="${ex}" cy="${ey}" r="${er}" fill="url(#${id}e)"/><circle cx="${ex-er*.12}" cy="${ey+er*.12}" r="${er*.58}" fill="url(#${id}d)"/><circle cx="${ex-er*.16}" cy="${ey+er*.16}" r="${er*.3}" fill="#0d0f14"/><circle cx="${ex-er*.36}" cy="${ey-er*.18}" r="${er*.2}" fill="#fff"/><circle cx="${ex+er*.12}" cy="${ey+er*.36}" r="${er*.09}" fill="#fff" opacity=".85"/>`}
+ s+=`<ellipse cx="${50-rx*.58}" cy="${cy+ry*.18}" rx="5" ry="3" fill="#ff8f86" opacity=".28"/><ellipse cx="${50+rx*.58}" cy="${cy+ry*.18}" rx="5" ry="3" fill="#ff8f86" opacity=".28"/>`;
+ const my=cy+ry*.4;
+ s+=m===0?`<path d="M42 ${my-2}Q50 ${my+8} 58 ${my-2}Q50 ${my+2} 42 ${my-2}Z" fill="#3a1a1e"/><path d="M46 ${my+1.6}Q50 ${my+5.4} 54 ${my+1.6}Q50 ${my+3} 46 ${my+1.6}Z" fill="#e07a7a"/>`
+  :m===1?`<ellipse cx="50" cy="${my+1}" rx="5" ry="4.2" fill="#3a1a1e"/><ellipse cx="50" cy="${my+2.6}" rx="3" ry="1.6" fill="#e07a7a"/>`
+  :`<path d="M41 ${my}Q50 ${my+6} 59 ${my}" fill="none" stroke="#3a1a1e" stroke-width="2.4" stroke-linecap="round"/><path d="M47 ${my+2.6}l1.5 3 1.5-3z" fill="#fff"/>`;
+ return svgCache[i]=s+'</svg>'}
+
+/* ---------- estado ---------- */
+let db=null,user=null,me=null,MY=null,TZ=[],DES={},PT=[],NM={},online=false;
+const desName=d=>d&&d[0]==='b'?BN[+d.slice(1)]||'?':(DES[d]?.n||'?');
+function face(d){if(d&&d[0]==='b')return baseSVG(+d.slice(1));const x=DES[d];return x&&okImg(x.img)?`<img src="${x.img}" alt="">`:`<div style="background:#ddd"></div>`}
+const tzH=(d,r,cls='')=>`<div class="tz r-${r==='o'||r==='b'?r:'c'} ${cls}"><div class="fc">${face(d)}</div></div>`;
+const backH=()=>`<div class="tz back"><div class="fc"><span>TAZOS</span></div></div>`;
+const nm=id=>id===me?T('you'):(NM[id]||T('someone'));
+async function resolveNames(ids){if(!user)return;ids=[...new Set(ids.filter(x=>x&&x!==me&&!NM[x]))];if(!ids.length)return;try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name;if(n){NM[id]=n;ch=true}}if(ch)renderAll()}catch(e){}}
+
+/* ---------- idioma ---------- */
+function applyLang(){document.documentElement.lang=lang==='gl'?'gl':lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));$('langBtn').innerHTML=FL[lang];
+ $('langList').innerHTML=Object.keys(FL).filter(k=>k!==lang).map(k=>`<li><button data-l="${k}" aria-label="${k}">${FL[k]}</button></li>`).join('');renderAll()}
+$('langBtn').onclick=()=>{const h=$('langList').classList.toggle('hide');$('langBtn').setAttribute('aria-expanded',!h)};
+$('langList').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;ls.set('plaf-lang',lang);$('langList').classList.add('hide');applyLang()};
+
+/* ---------- lapelas ---------- */
+let view=['xogar','tazeira','taller','sobre'].includes(location.hash.slice(1))?location.hash.slice(1):'xogar';
+function show(v){view=v;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['xogar','tazeira','taller','sobre'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);if(v==='taller')redraw();}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)};
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if($('v-'+v))show(v)});
+
+/* ---------- modal ---------- */
+function modal(html){$('mbox').innerHTML=html;$('modal').classList.remove('hide')}
+function closeModal(){$('modal').classList.add('hide')}
+$('modal').onclick=e=>{if(e.target.id==='modal'||e.target.closest('[data-x]'))closeModal()};
+
+/* ---------- render ---------- */
+const freeTZ=()=>TZ.filter(t=>!t.x);
+function renderAll(){renderStatus();renderHero();renderLists();renderCol();renderDrawLeft();renderPack()}
+function renderStatus(){const s=$('status');if(online)s.textContent=NM[me]?T('online',{n:NM[me]}):'';else if(db===false)s.textContent=T('offline');else s.textContent=T('loading');
+ $('bChallenge').disabled=!online;}
+function renderHero(){const ids=[3,7,12,18,21];$('heroPic').innerHTML=`<div style="position:absolute;inset:12% 20%;border:4px dashed #fffc;border-radius:50%"></div>`+ids.map((d,k)=>`<div style="position:absolute;width:30%;left:${35+(k-2)*9}%;top:${30+(k%2)*14}%;transform:rotate(${k*37}deg)">${k<2?tzH('b'+d,k?'b':'o'):backH()}</div>`).join('')}
+function renderLists(){
+ const mine=PT.filter(p=>(p.a===me||p.b===me)&&p.st!=='x').slice(0,15),open=PT.filter(p=>p.st==='aberta'&&p.a!==me);
+ $('myList').innerHTML=mine.length?mine.map(p=>{const opp=p.a===me?p.b:p.a;let st,btn='';
+  if(p.st==='aberta'){st=T('waiting');btn=`<button data-c="${esc(p.id)}">${T('cancel')}</button>`}
+  else if(p.st==='xogo'){st=p.q===me?T('your_turn'):T('waiting_for',{n:esc(nm(p.q))});btn=`<button class="${p.q===me?'pri':''}" data-p="${esc(p.id)}">${T('play')}</button>`}
+  else{const a=(p.a===me?p.ga:p.gb)||[],b=(p.a===me?p.gb:p.ga)||[];st=T('finished')+' · '+(a.length>b.length?T('won'):a.length<b.length?T('lost'):T('tie'))+' '+T('res',{a:a.length,b:b.length});btn=`<button data-p="${esc(p.id)}">${T('play')}</button>`}
+  return `<div class="it ${p.st==='xogo'&&p.q===me?'turn':''}"><b>${opp?'vs '+esc(nm(opp)):'—'}</b><span class="mute">${T('stake',{n:+p.ap||0})}</span><span class="sp"></span><span>${st}</span>${btn}</div>`}).join(''):`<p class="mute">${T('none_mine')}</p>`;
+ $('openList').innerHTML=open.length?open.map(p=>`<div class="it"><b>${esc(nm(p.a))}</b><span class="mute">${T('stake',{n:+p.ap||0})}</span><span class="pile">${(p.sa||[]).map(s=>tzH(s.d,s.r)).join('')}</span><span class="sp"></span><button class="pri" data-j="${esc(p.id)}" ${online?'':'disabled'}>${T('accept')}</button></div>`).join(''):`<p class="mute">${online?T('none_open'):T('offline_short')}</p>`;
+}
+function renderCol(){$('colCount').textContent=TZ.length+'/'+MAX;
+ $('colGrid').innerHTML=TZ.length?TZ.map(t=>`<button class="cell ${t.x?'lk':''}" data-t2="${esc(t.id)}">${tzH(t.d,t.r)}<span>${esc(desName(t.d))}</span><small>${t.x?T('locked'):T('r_'+(t.r||'c'))}</small></button>`).join(''):`<p class="mute">${online?'…':''}</p>`}
+function myDrawsLeft(){return !MY?0:MY.dw===WK?Math.max(0,2-(+MY.dn||0)):2}
+function renderDrawLeft(){const n=myDrawsLeft();$('drawLeft').textContent=!online?'':n?T('draw_left',{n}):T('draw_none');$('bSave').disabled=!online||!n||TZ.length>=MAX}
+function pool(){const u=Object.values(DES).filter(d=>d.s===PWK).map(d=>d.id);const r=rng(WK.split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));const b=shuffle([...Array(24).keys()],r).slice(0,Math.max(0,8-u.length)).map(i=>'b'+i);return{u,b,all:[...u,...b]}}
+function renderPack(){const p=pool(),have=new Set(TZ.map(t=>t.d));$('weekLbl').textContent=T('week',{n:WK.split('W')[1]});
+ $('poolNote').textContent=T('pool_note',{u:p.u.length,b:p.b.length});
+ $('poolGrid').innerHTML=p.all.map(d=>`<div class="cell">${tzH(d,'c')}<span>${esc(desName(d))}</span><small>${d[0]==='b'?T('base'):T('by',{n:esc(nm(DES[d]?.a))})}${have.has(d)?' · ✓':''}</small></div>`).join('');
+ const done=MY&&MY.sobre===WK;$('bOpen').disabled=!online||done||TZ.length>MAX-3;if(!$('reveal').children.length)$('packMsg').textContent=!online?T('offline_short'):done?T('pack_done'):TZ.length>MAX-3?T('full'):''}
+
+/* ---------- tazeira: detalle ---------- */
+$('colGrid').onclick=e=>{const b=e.target.closest('[data-t2]');if(!b)return;const t=TZ.find(x=>x.id===b.dataset.t2);if(!t)return;const d=DES[t.d];
+ modal(`<div class="bigtz">${tzH(t.d,t.r)}<h2>${esc(desName(t.d))}</h2><p class="mute">${T('r_'+(t.r||'c'))} · ${t.d[0]==='b'?T('base'):T('by',{n:esc(nm(d?.a))})}</p><button data-x>${T('close')}</button></div>`)};
+
+/* ---------- conexión ---------- */
+let gotTZ=false;
+/* ---------- conexión fóra de Claude: Supabase (proxecto xogos, prefixo taz_) ---------- */
+const SB_URL='https://pmvbllviitutbnoqpnrs.supabase.co',SB_KEY='sb_publishable_TV9NN3ZpxWjBNnOTqs9-lw_jgS5EZff';let STAND=false;
+function loadSB(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+function makeDb(sb){const T='taz_docs',subs=new Set(),tm={};let ch=null;const now=()=>new Date().toISOString();
+ const ping=col=>{clearTimeout(tm[col]);tm[col]=setTimeout(()=>subs.forEach(x=>{if(x.col===col)x.run()}),120)};
+ const chan=()=>{if(ch)return;ch=sb.channel('taz_docs').on('postgres_changes',{event:'*',schema:'public',table:T},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)ping(c)}).subscribe();
+  setInterval(()=>subs.forEach(x=>{if(x.col!=='desenos')x.run()}),15000)};
+ const ref=(col,id)=>{const r={async get(){const{data,error}=await sb.from(T).select('data').eq('col',col).eq('id',id).maybeSingle();if(error)throw error;return{exists:!!data,data:()=>data?data.data:undefined,metadata:{fromCache:false}}},
+  async set(o){const{error}=await sb.from(T).upsert({col,id,data:o,updated_at:now()});if(error)throw error;ping(col)},
+  async update(pa){const s=await r.get();const{error}=await sb.from(T).upsert({col,id,data:{...(s.exists?s.data():{}),...pa},updated_at:now()});if(error)throw error;ping(col)},
+  onSnapshot(cb,er){const x={col,run:async()=>{try{cb(await r.get())}catch(e){er&&er(e)}}};subs.add(x);chan();x.run();return()=>subs.delete(x)}};return r};
+ const q=(col,f)=>({where:(k,op,v)=>q(col,{...f,w:[k,v]}),orderBy:()=>q(col,f),limit:n=>q(col,{...f,l:n}),doc:id=>ref(col,id),
+  onSnapshot(cb,er){const x={col,run:async()=>{try{let qq=sb.from(T).select('id,data').eq('col',col);if(f.w)qq=qq.eq('data->>'+f.w[0],String(f.w[1]));qq=qq.order('updated_at',{ascending:false}).limit(f.l||1000);const{data,error}=await qq;if(error)throw error;cb({docs:data.map(r=>({id:r.id,data:()=>r.data}))})}catch(e){er&&er(e)}}};subs.add(x);chan();x.run();return()=>subs.delete(x)}});
+ return{collection:c=>q(c,{})}}
+function makeUser(sb){let id=ls.get('taz-uid');if(!id){id='u'+rid()+rid();ls.set('taz-uid',id)}
+ return{id:async()=>id,me:async()=>({id,name:ls.get('taz-nome')||''}),isOwner:async()=>false,
+  profiles:async ids=>{const o={};if(!ids.length)return o;const{data}=await sb.from('taz_docs').select('id,data').eq('col','xogadores').in('id',ids);(data||[]).forEach(r=>o[r.id]={name:(r.data&&r.data.nome)||''});return o}}}
+function askName(force){const cur=ls.get('taz-nome')||'';if(cur&&!force){db.collection('xogadores').doc(me).update({nome:cur}).catch(()=>{});return}
+ modal(`<h2>${T('name_q')}</h2><p class="mute">${T('name_help')}</p><input type="text" id="nmIn" maxlength="20" value="${esc(cur)}"><div class="row" style="margin-top:14px"><button class="pri" id="nmOk">${T('confirm')}</button></div>`);
+ const go=()=>{const v=$('nmIn').value.trim().slice(0,20);if(!v)return;ls.set('taz-nome',v);NM[me]=v;closeModal();db.collection('xogadores').doc(me).update({nome:v}).catch(()=>{});renderAll()};
+ $('nmOk').onclick=go;$('nmIn').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('nmIn').focus(),50)}
+async function boot(){
+ const to=setTimeout(()=>{if(!online){db=false;renderAll()}},15000);
+ try{if(window.claude&&claude.use){const d=await claude.use('db'),u=await claude.use('user');if(!d||!u)throw 0;db=d;user=u}
+  else{await loadSB();const sb=window.supabase.createClient(SB_URL,SB_KEY);const t=await sb.from('taz_docs').select('id').limit(1);if(t.error)throw t.error;db=makeDb(sb);user=makeUser(sb);STAND=true}
+  me=await user.id()}catch(e){clearTimeout(to);db=false;renderAll();return}
+ try{const p=await user.me();if(p?.name)NM[me]=p.name}catch(e){}
+ const myRef=db.collection('xogadores').doc(me);
+ myRef.onSnapshot(s=>{clearTimeout(to);online=true;MY=s.exists?{...s.data()}:null;renderAll()},()=>{});
+ db.collection('tazos').where('o','==',me).onSnapshot(q=>{gotTZ=true;online=true;TZ=q.docs.map(d=>({...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));renderAll();if(G&&G.mode==='cpu')return},()=>{});
+ db.collection('desenos').onSnapshot(q=>{const m={};q.docs.forEach(d=>{const x=d.data();if(x&&x.id)m[x.id]=x});DES=m;resolveNames(Object.values(m).map(x=>x.a));renderAll();if(!$('mesa').classList.contains('hide'))renderMesa()},()=>{});
+ db.collection('partidas').orderBy('t','desc').limit(60).onSnapshot(q=>{PT=q.docs.map(d=>({...d.data()})).filter(p=>p&&p.id);resolveNames(PT.flatMap(p=>[p.a,p.b,p.q]));renderAll();onMatchUpdate()},()=>{});
+ try{const s=await myRef.get();if(!s.exists&&!(s.metadata&&s.metadata.fromCache))await seed(myRef)}catch(e){}
+ if(STAND){askName();$('status').style.cursor='pointer';$('status').onclick=()=>askName(true)}
+}
+async function seed(ref){const ids=shuffle([...Array(24).keys()]).slice(0,12);
+ await ref.set({id:me,t:Date.now(),sobre:'',dw:'',dn:0});
+ for(const i of ids){const id=rid();await db.collection('tazos').doc(id).set({id,d:'b'+i,o:me,r:rollR(),t:Date.now()})}}
+
+/* ---------- sobre ---------- */
+$('bOpen').onclick=async()=>{if(!online||MY?.sobre===WK)return;$('bOpen').disabled=true;const p=pool().all,got=[];
+ try{await db.collection('xogadores').doc(me).update({sobre:WK});
+ for(let k=0;k<3;k++){const id=rid(),d=p[Math.floor(Math.random()*p.length)],r=rollR();got.push({d,r});await db.collection('tazos').doc(id).set({id,d,o:me,r,t:Date.now()})}}catch(e){$('packMsg').textContent='⚠';return}
+ $('reveal').innerHTML=got.map(g=>`<button class="flip" aria-label="${esc(desName(g.d))}">${backH()}${tzH(g.d,g.r,'front')}</button>`).join('');$('packMsg').textContent=T('pack_tap');};
+$('reveal').onclick=e=>{const f=e.target.closest('.flip');if(f)f.classList.add('up');if([...$('reveal').children].every(x=>x.classList.contains('up')))$('packMsg').textContent=T('pack_done')};
+
+/* ---------- taller ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');const COLS=['#15181c','#f4efe4','#e2614b','#f29a76','#f2b25c','#e8d27a','#8fd1b8','#3f9e96','#7fb6e0','#3c5a80','#b49ad6','#e79aa6','#8a5a3b','#6f8f72'];
+let col=COLS[0],bgc='#3c5a80',size=10,erase=false,strokes=[],cur=null;
+$('pal').innerHTML=COLS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
+$('sizes').innerHTML=[4,10,22].map(s=>`<button data-s="${s}" aria-label="${s}"><span style="display:inline-block;width:${s}px;height:${s}px;border-radius:50%;background:currentColor;vertical-align:middle"></span></button>`).join('');
+function markTools(){document.querySelectorAll('#pal .sw').forEach(b=>b.classList.toggle('on',!erase&&b.dataset.c===col));document.querySelectorAll('#sizes button').forEach(b=>b.style.background=+b.dataset.s===size?'#3f9e96':'');$('bEr').style.background=erase?'#3f9e96':'';$('bMove').style.background=moving?'#3f9e96':''}
+$('pal').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;col=b.dataset.c;erase=false;moving=false;markTools()};
+$('sizes').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;size=+b.dataset.s;markTools()};
+$('bBg').onclick=()=>{bgc=erase?bgc:col;redraw()};$('bEr').onclick=()=>{erase=!erase;moving=false;markTools()};
+$('bUndo').onclick=()=>{strokes.pop();redraw()};$('bClr').onclick=()=>{strokes=[];setPhoto(null);redraw()};
+let photo=null,pz={s:1,x:0,y:0},moving=false,drag=null;
+function setPhoto(im){photo=im;pz={s:1,x:0,y:0};moving=!!im;$('bMove').classList.toggle('hide',!im);$('zoom').classList.toggle('hide',!im);$('zoom').value=1;markTools()}
+$('fPhoto').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{setPhoto(im);redraw()};im.src=u;e.target.value=''};
+document.querySelector('.fb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fPhoto').click()}};
+$('bMove').onclick=()=>{moving=!moving;if(moving)erase=false;markTools()};$('zoom').oninput=e=>{pz.s=+e.target.value;redraw()};
+function drawStroke(c,s){c.strokeStyle=s.e?bgc:s.c;c.lineWidth=s.w;c.lineCap=c.lineJoin='round';c.beginPath();s.p.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(s.p.length===1)c.lineTo(s.p[0][0]+.1,s.p[0][1]);c.stroke()}
+function redraw(c=cx,k=1){c.save();c.scale(k,k);c.fillStyle=bgc;c.fillRect(0,0,360,360);if(photo){const sc=Math.max(360/photo.width,360/photo.height)*pz.s,w=photo.width*sc,h=photo.height*sc;c.drawImage(photo,180-w/2+pz.x,180-h/2+pz.y,w,h)}strokes.forEach(s=>drawStroke(c,s));c.restore()}
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*360/r.height]};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(moving&&photo){drag=pt(e);return}cur={c:col,w:size*1.6,e:erase,p:[pt(e)]};strokes.push(cur);redraw()});
+cv.addEventListener('pointermove',e=>{if(drag){const p=pt(e);pz.x+=p[0]-drag[0];pz.y+=p[1]-drag[1];drag=p;redraw();return}if(!cur)return;cur.p.push(pt(e));drawStroke(cx,{...cur,p:cur.p.slice(-2)})});
+const endS=()=>{cur=null;drag=null};cv.addEventListener('pointerup',endS);cv.addEventListener('pointercancel',endS);
+$('bSave').onclick=async()=>{if(!strokes.length&&!photo){$('saveMsg').textContent=T('empty_draw');return}if(!online||!myDrawsLeft())return;$('bSave').disabled=true;
+ const o=document.createElement('canvas');o.width=o.height=200;const c=o.getContext('2d');redraw(c,200/360);
+ let img=o.toDataURL('image/webp',.82);if(!img.startsWith('data:image/webp'))img=o.toDataURL('image/jpeg',.85);
+ const id=rid(),tid=rid(),n=($('tzName').value.trim()||'Tazo').slice(0,20);
+ try{await db.collection('desenos').doc(id).set({id,a:me,img,n,s:WK,t:Date.now()});
+  await db.collection('tazos').doc(tid).set({id:tid,d:id,o:me,r:'c',t:Date.now()});
+  await db.collection('xogadores').doc(me).update({dw:WK,dn:(MY?.dw===WK?+MY.dn||0:0)+1});
+  strokes=[];setPhoto(null);$('tzName').value='';redraw();$('saveMsg').textContent=T('saved')}catch(e){$('saveMsg').textContent='⚠';renderDrawLeft()}};
+
+/* ---------- retos ---------- */
+function picker(n,cb){let sel=[],lan=null;const fr=freeTZ();
+ const draw=()=>{const step=sel.length<n?0:1;
+  modal(`<h2>${step?T('pick_launcher'):T('pick_stake',{n})}</h2><p class="mute">${sel.length}/${n}${lan?' · ✓':''}</p><div class="grid">${fr.map(t=>{const s=sel.includes(t.id),l=lan===t.id;const dis=false;return `<button class="cell ${s||l?'sel':''} ${dis?'lk':''}" data-k="${esc(t.id)}" ${dis?'disabled':''}>${tzH(t.d,t.r)}<span>${esc(desName(t.d))}</span><small>${T('r_'+(t.r||'c'))}</small></button>`}).join('')}</div><div class="row" style="margin-top:14px"><button data-x>${T('close')}</button><button class="pri" id="pkOk" ${sel.length===n&&lan?'':'disabled'}>${T('confirm')}</button></div>`);
+  $('mbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sel.length<n){if(sel.includes(k))sel=sel.filter(x=>x!==k);else sel.push(k)}else{if(sel.includes(k)){sel=sel.filter(x=>x!==k);lan=null}else lan=lan===k?null:k}draw()});
+  const ok=$('pkOk');if(ok)ok.onclick=()=>{closeModal();cb(sel.map(id=>fr.find(t=>t.id===id)),fr.find(t=>t.id===lan))};
+  };
+ if(fr.length<n+1){modal(`<p>${T('need',{n})}</p><button data-x>${T('close')}</button>`);return}draw()}
+$('bChallenge').onclick=()=>{modal(`<h2>${T('stake_n')}</h2><div class="row" style="margin-top:12px">${[1,2,3,4,5,6].map(n=>`<button class="pri" data-n="${n}">${n}</button>`).join('')}<button data-x>${T('close')}</button></div>`);
+ $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;picker(n,async(st,la)=>{const id=rid();
+  await db.collection('partidas').doc(id).set({id,a:me,b:null,st:'aberta',ap:n,sa:st.map(t=>({i:t.id,d:t.d,r:t.r||'c'})),la:{[me]:{i:la.id,d:la.d,r:la.r||'c'}},t:Date.now()});
+  for(const t of st)await db.collection('tazos').doc(t.id).update({x:id})})})};
+$('myList').onclick=async e=>{const c=e.target.closest('[data-c]'),p=e.target.closest('[data-p]');
+ if(c){const m=PT.find(x=>x.id===c.dataset.c);if(!m||m.st!=='aberta')return;c.disabled=true;await db.collection('partidas').doc(m.id).update({st:'x'});for(const s of m.sa||[])await db.collection('tazos').doc(s.i).update({x:null})}
+ if(p)openNet(p.dataset.p)};
+$('openList').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const m=PT.find(x=>x.id===b.dataset.j);if(!m)return;
+ picker(+m.ap,async(st,la)=>{const ref=db.collection('partidas').doc(m.id);const s=await ref.get();const f=s.exists?s.data():null;if(!f||f.st!=='aberta'||f.b)return;
+  for(const t of st)await db.collection('tazos').doc(t.id).update({x:m.id});
+  const monte=shuffle([...(f.sa||[]).map(x=>({...x,o:f.a})),...st.map(t=>({i:t.id,d:t.d,r:t.r||'c',o:me}))]);
+  await ref.update({b:me,st:'xogo',monte,q:f.a,n:0,mx:40,ga:[],gb:[],la:{...f.la,[me]:{i:la.id,d:la.d,r:la.r||'c'}},ult:null,t:Date.now()});openNet(m.id)})};
+
+/* ---------- mesa: física de discos e debuxo en perspectiva ---------- */
+const PH={T:.62,g:30};
+const thick=r=>r==='o'?.17:.075;
+function hashS(s){let h=7;for(const c of String(s))h=h*31+c.charCodeAt(0)|0;return h}
+function stackPos(monte){let z=0;return monte.map((t,k)=>{const r=rng(hashS(t.i)+k*31);const h=thick(t.r);const p={x:(r()-.5)*.45,y:(r()-.5)*.45,z:z+h/2,th:0,ph:r()*6.283,ps:r()*6.283,h};z+=h;return p})}
+function simulate(monte,P){
+ const r=rng((P.seed|0)||1),n=monte.length,g=PH.g,dt=1/120;
+ const B=stackPos(monte).map(b=>({...b,vx:0,vy:0,vz:0,w:0,ws:0,gr:true}));
+ const top=n?B[n-1].z+B[n-1].h/2:0,ix=P.ax*1.7,iy=P.ay*1.7;
+ const eff=P.e!=null?Math.max(.05,Math.min(1.25,+P.e)):Math.max(.05,1-Math.abs(P.p-.79)/.45),E=eff*(P.lt==='o'?1.2:1),lh=thick(P.lt),thr=.85*(1.25-.5*(P.tf??.5)),spn=+P.sp||0;
+ B.forEach((b,k)=>{const d=Math.hypot(b.x-ix,b.y-iy);const J=E*1.25*Math.exp(-d*d/2.4)*(.55+.45*(k+1)/n)*(.8+.4*r());
+  if(J<.16){b.J=0;return}
+  b.J=J;const a=(d<.05?r()*6.283:Math.atan2(b.y-iy,b.x-ix))+spn*.7,sp=J*3+r()*.5+Math.abs(spn)*.8;const nk=J>=thr?(r()<.85?(r()<.65?1:3):2):(J>=thr*.72?(r()<.38?1:0):0);b.k=nk;b.vz0=Math.max(9*J,nk?4.5+nk*1.6:0);b.vx0=Math.cos(a)*sp;b.vy0=Math.sin(a)*sp;
+  b.w0=nk?nk*Math.PI/(2*b.vz0/g)*(r()<.5?-1:1):0;b.ws0=(r()-.5)*10+spn*16;b.ph0=a+Math.PI/2+(r()-.5)*.6});
+ const L={x:ix,y:iy,z:top+lh/2+7,th:Math.PI,ph:r()*6.283,ps:0,h:lh,vx:0,vy:0,vz:0,w:0,ws:14+spn*30,gr:false,ld:true};
+ const A=[...B,L],ti=.38,frames=[];let t=0,hit=false,settleT=0;
+ const snap=()=>frames.push(A.map(b=>[b.x,b.y,b.z,b.th,b.ph,b.ps]));
+ // apoio: o tazo máis alto que estea debaixo e se solape en planta
+ const floorOf=b=>{let F=0;for(const o of A){if(o===b||(o.ld&&!hit))continue;if(o.z>=b.z-.005)continue;if(Math.hypot(o.x-b.x,o.y-b.y)<1.8)F=Math.max(F,o.z+o.h/2)}return F};
+ const wall=b=>{const d=Math.hypot(b.x,b.y);if(d>2.45){const nx=b.x/d,ny=b.y/d;b.x=nx*2.45;b.y=ny*2.45;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny}}};
+ const step=b=>{const F=floorOf(b);wall(b);
+  if(b.gr&&b.z-b.h/2>F+.02)b.gr=false;
+  if(!b.gr){b.vz-=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.th+=b.w*dt;b.ps+=b.ws*dt;
+   if(b.z-b.h/2<=F){b.z=F+b.h/2;b.th=Math.round(b.th/Math.PI)*Math.PI;b.w=0;if(b.vz<-3){b.vz=-b.vz*.25;b.vx*=.7;b.vy*=.7}else{b.gr=true;b.vz=0}}}
+  else{b.z=F+b.h/2;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.93;b.vy*=.93;b.ps+=b.ws*dt;b.ws*=.95;const tg=Math.round(b.th/Math.PI)*Math.PI;b.th+=(tg-b.th)*.18}};
+ // choques laterais: dous tazos á mesma altura non se atravesan
+ const collide=()=>{for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],c=A[j];if(!hit&&(a.ld||c.ld))continue;
+  if(Math.abs(a.z-c.z)>(a.h+c.h)/2*.9)continue;let dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=2)continue;if(d<1e-4){dx=1;dy=0;d=1e-4}
+  const nx=dx/d,ny=dy/d,pen=(2-d)/2;a.x-=nx*pen;a.y-=ny*pen;c.x+=nx*pen;c.y+=ny*pen;
+  const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const im=-.8*rv/2;a.vx-=im*nx;a.vy-=im*ny;c.vx+=im*nx;c.vy+=im*ny}}};
+ for(let i=0;i<720;i++){t+=dt;
+  if(!hit){const u=Math.min(1,t/ti);L.z=top+lh/2+7*(1-u*u);L.ps+=L.ws*dt;L.th=Math.PI+.22*(1-u)*Math.sin(t*20);
+   if(u>=1){hit=true;L.th=Math.PI;L.z=top+lh/2;
+    B.forEach(b=>{if(b.J){b.gr=false;b.vz=b.vz0;b.vx=b.vx0;b.vy=b.vy0;b.w=b.w0;b.ws=b.ws0;b.ph=b.ph0}});
+    const la=r()*6.283,ls=.8+2.2*(1-eff);L.vz=2+Math.max(0,P.p-.79)*25;L.vx=Math.cos(la)*ls;L.vy=Math.sin(la)*ls;L.w=0;L.ws=6+spn*20}}
+  else{A.forEach(step);collide();
+   const still=A.every(b=>b.gr&&Math.abs(b.vx)+Math.abs(b.vy)<.05&&Math.abs(b.th-Math.round(b.th/Math.PI)*Math.PI)<.02);
+   if(still&&(settleT+=dt)>.15)break}
+  if(i%2)snap()}
+ snap();
+ const flipped=B.map((b,k)=>Math.abs(Math.round(b.th/Math.PI))%2===1?monte[k].i:null).filter(Boolean);
+ return{frames,flipped,eff}}
+const rr=r=>r==='o'||r==='b'?r:'c',RIM={c:'#d4d4d4',b:'#c4b2ff',o:'#b07a14'},TEX={},BACK={};
+const RIMD={c:'#b8b0a2',b:'#9d8fc0',o:'#946c2a'};
+function ringFill(c,r){if(r==='b'&&c.createConicGradient){const g=c.createConicGradient(.6,80,80);['#c9b6e8','#a6d8d0','#e9d7a6','#e7b3c2','#b4c6ea','#c9b6e8'].forEach((x,i)=>g.addColorStop(i/5,x));return g}return r==='o'?'#d4a24c':'#ece6da'}
+function disc(c,r,inner){const fr=r==='o'?60:66;c.clearRect(0,0,160,160);c.fillStyle=ringFill(c,r);c.beginPath();c.arc(80,80,79,0,7);c.fill();
+ c.save();c.beginPath();c.arc(80,80,fr,0,7);c.clip();inner(fr);c.restore();
+ c.lineWidth=2.5;c.strokeStyle='rgba(20,22,28,.28)';c.beginPath();c.arc(80,80,fr,0,7);c.stroke();
+ c.lineWidth=2;c.strokeStyle='rgba(20,22,28,.3)';c.beginPath();c.arc(80,80,78,0,7);c.stroke()}
+function texOf(d,r){r=rr(r);const k=d+'|'+r;if(TEX[k])return TEX[k];const cv=document.createElement('canvas');cv.width=cv.height=160;const c=cv.getContext('2d');
+ const paint=img=>disc(c,r,fr=>{c.fillStyle='#2a3038';c.fillRect(0,0,160,160);if(img)c.drawImage(img,80-fr,80-fr,fr*2,fr*2)});paint(null);
+ const im=new Image();im.onload=()=>paint(im);let ok=true;
+ if(d&&d[0]==='b')im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(baseSVG(+d.slice(1)));else{const x=DES[d];if(x&&okImg(x.img))im.src=x.img;else ok=false}
+ if(ok)TEX[k]=cv;return cv}
+function backOf(r){r=rr(r);if(BACK[r])return BACK[r];const cv=document.createElement('canvas');cv.width=cv.height=160;const c=cv.getContext('2d');
+ const paint=()=>disc(c,r,fr=>{c.fillStyle='#1f5563';c.fillRect(0,0,160,160);c.strokeStyle='#245f6e';c.lineWidth=4;for(let k=1;k<6;k++){c.beginPath();c.arc(80,80,k*11,0,7);c.stroke()}
+  c.save();c.translate(80,82);c.rotate(-.1);c.font='900 25px Archivo,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#163f4a';c.fillText('TAZOS',1.5,2);c.fillStyle='#e8b25a';c.fillText('TAZOS',0,0);c.restore()});
+ paint();if(document.fonts)document.fonts.ready.then(paint);return BACK[r]=cv}
+function hull(P){P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))}
+const mc=$('mc'),mx=mc.getContext('2d');let MW=1,MH=1,DPR=1;
+const mro=new ResizeObserver(()=>{const b=mc.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);MW=Math.max(1,b.width);MH=Math.max(1,b.height);mc.width=MW*DPR;mc.height=MH*DPR});mro.observe(mc);
+const KZ=0;
+let SC=40;const pj=(x,y,z)=>[MW/2+x*SC,MH*.52+(y-KZ*z)*SC];
+let BG=null,BGK='',DUST=[];
+function makeBG(){const k=[MW,MH,DPR,SC].join('|');if(BGK===k)return;BGK=k;BG=document.createElement('canvas');BG.width=MW*DPR;BG.height=MH*DPR;const c=BG.getContext('2d'),r=rng(77);c.scale(DPR,DPR);
+ c.fillStyle='#252a30';c.fillRect(0,0,MW,MH);
+ for(let n=0;n<MW*MH/9;n++){const v=r();c.fillStyle=v<.5?`rgba(0,0,0,${.1+r()*.25})`:`rgba(220,225,232,${.04+r()*.12})`;const z=r()<.92?1:2+r()*2;c.fillRect(r()*MW,r()*MH,z,z)}
+ c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.2;for(let q=0;q<3;q++){let x=r()*MW,y=r()*MH;c.beginPath();c.moveTo(x,y);for(let k=0;k<26;k++){x+=(r()-.4)*14;y+=(r()-.5)*14;c.lineTo(x,y)}c.stroke()}
+ const ctr=pj(0,0,0),R=2.7*SC;
+ for(let a=0;a<6.2832;a+=.012){const w=2.5+r()*2.5,rr2=R+(r()-.5)*3;c.strokeStyle=`rgba(232,226,212,${.25+r()*.45})`;c.lineWidth=w;c.beginPath();c.arc(ctr[0],ctr[1],rr2,a,a+.02+r()*.02);c.stroke()}
+ for(let n=0;n<260;n++){const a=r()*6.2832,d=R+(r()-.5)*16;c.fillStyle=`rgba(232,226,212,${r()*.25})`;c.fillRect(ctr[0]+Math.cos(a)*d,ctr[1]+Math.sin(a)*d,1.5,1.5)}
+ const L=c.createRadialGradient(MW*.28,MH*.08,10,MW*.4,MH*.3,Math.max(MW,MH)*.95);L.addColorStop(0,'rgba(255,205,140,.32)');L.addColorStop(.45,'rgba(255,190,120,.08)');L.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=L;c.fillRect(0,0,MW,MH);
+ const V=c.createRadialGradient(MW/2,MH/2,Math.min(MW,MH)*.35,MW/2,MH/2,Math.max(MW,MH)*.75);V.addColorStop(0,'rgba(0,0,0,0)');V.addColorStop(1,'rgba(4,6,9,.7)');c.fillStyle=V;c.fillRect(0,0,MW,MH)}
+function drawShadow(b,sq){const[x,y,z,th,ph]=b,f=1+z*.07,c=pj(x,y,z),R=SC*f,ox=SC*(.06+z*.22),oy=SC*(.09+z*.3);
+ mx.save();mx.translate(c[0]+ox,c[1]+oy);mx.rotate(ph);mx.scale(1,sq);mx.fillStyle=`rgba(6,8,12,${.42*Math.max(.25,1-z/7)})`;mx.beginPath();mx.arc(0,0,R,0,6.2832);mx.fill();mx.restore()}
+function drawDisc(b,m,alpha,glow){const[x,y,z,th,ph,ps]=b,f=1+z*.07,c=pj(x,y,z),R=SC*f,ct=Math.cos(th),st=Math.sin(th),sq=Math.max(.05,Math.abs(ct)),tex=ct<0?texOf(m.d,m.r):backOf(m.r);
+ mx.globalAlpha=alpha;drawShadow(b,sq);
+ mx.save();mx.translate(c[0],c[1]);mx.rotate(ph);
+ const tk=m.h*SC*f*1.6*Math.abs(st);if(tk>.6){mx.save();mx.translate(0,tk*(st*ct>=0?1:-1));mx.scale(1,sq);mx.fillStyle=RIMD[rr(m.r)];mx.beginPath();mx.arc(0,0,R,0,6.2832);mx.fill();mx.restore();
+  mx.fillStyle=RIMD[rr(m.r)];mx.fillRect(-R,Math.min(0,tk*(st*ct>=0?1:-1)),2*R,Math.abs(tk))}
+ mx.scale(1,sq);mx.rotate(ps);mx.drawImage(tex,-R,-R,2*R,2*R);
+ if(glow){mx.lineWidth=4/Math.max(sq,.3);mx.strokeStyle='#ffd79a';mx.shadowColor='#f2b25c';mx.shadowBlur=18;mx.beginPath();mx.arc(0,0,R*1.05,0,6.2832);mx.stroke()}
+ mx.restore();mx.globalAlpha=1}
+function drawScene(F,M,o={}){if(MW<60||MH<60)return;SC=Math.min(MW,MH)/5.9;mx.setTransform(DPR,0,0,DPR,0,0);makeBG();mx.drawImage(BG,0,0,MW,MH);
+ F.map((b,i)=>i).sort((i,j)=>(F[i][2]+F[i][1]*.01)-(F[j][2]+F[j][1]*.01)).forEach(i=>{const a=o.al?.[i]??1;if(a>.01)drawDisc(F[i],M[i],a,o.gl?.has(i))});
+ const now=performance.now();DUST=DUST.filter(d=>now-d.t<d.l);DUST.forEach(d=>{const u=(now-d.t)/d.l,x=d.x+d.vx*u*(2-u)*.5,y=d.y+d.vy*u*(2-u)*.5,rad=d.r*(1+u*1.6),g=mx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,`rgba(190,184,172,${.28*(1-u)})`);g.addColorStop(1,'rgba(190,184,172,0)');mx.fillStyle=g;mx.beginPath();mx.arc(x,y,rad,0,6.2832);mx.fill()})}
+function puff(x,y,z){const c=pj(x,y,z),t=performance.now();for(let k=0;k<22;k++){const a=Math.random()*6.2832,v=SC*(1.1+Math.random()*1.3);DUST.push({x:c[0]+Math.cos(a)*SC*.9,y:c[1]+Math.sin(a)*SC*.9,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:SC*(.12+Math.random()*.2),t,l:700+Math.random()*500})}}
+const metaOf=t=>({d:t.d,r:rr(t.r),h:thick(t.r)});
+const restF=m=>stackPos(m).map(p=>[p.x,p.y,p.z,0,p.ph,p.ps]);
+let G=null,busy=false,lastK=-1,ANIM=null,raf=0;const ME=()=>G&&G.mode==='cpu'?'tu':me;
+let alt='c',GEST=null,TRAIL=null,LAST=null;
+let AC=null,SND=ls.get('tazos-snd')!=='0',GS=null;
+const ac=()=>{if(!SND)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
+function noiseSrc(a,dur){const b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n}
+function sClick(a,t,v){const n=noiseSrc(a,.04),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=2600+Math.random()*2600;f.Q.value=5;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);n.connect(f).connect(g).connect(a.destination);n.start(t)}
+function sImpact(pw){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(48,t+.16);g.gain.setValueAtTime(.25+.45*pw,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3);
+ const n=noiseSrc(a,.14),f=a.createBiquadFilter(),g2=a.createGain();f.type='bandpass';f.frequency.value=1900;f.Q.value=.9;g2.gain.setValueAtTime(.35+.4*pw,t);g2.gain.exponentialRampToValueAtTime(.001,t+.12);n.connect(f).connect(g2).connect(a.destination);n.start(t);
+ for(let k=0;k<5+Math.round(pw*5);k++)sClick(a,t+.1+Math.random()*1.1,.08+Math.random()*.22);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+function sWin(n){const a=ac();if(!a||!n)return;const t=a.currentTime;[0,4,7,12].slice(0,Math.min(4,n+1)).forEach((st,k)=>{const o=a.createOscillator(),g=a.createGain(),tt=t+k*.085;o.type='triangle';o.frequency.value=659.25*2**(st/12);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.09,tt+.01);g.gain.exponentialRampToValueAtTime(.001,tt+.6);o.connect(g).connect(a.destination);o.start(tt);o.stop(tt+.65)})}
+function sGestStart(){const a=ac();if(!a)return;const n=noiseSrc(a,2);n.loop=true;const f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=1.2;f.frequency.value=3000;g.gain.value=0;n.connect(f).connect(g).connect(a.destination);n.start();GS={n,g,f}}
+function sGestSpeed(v){if(GS&&AC){GS.g.gain.setTargetAtTime(Math.min(.09,v*.03),AC.currentTime,.03);GS.f.frequency.setTargetAtTime(1800+Math.min(6,v)*900,AC.currentTime,.05)}}
+function sGestEnd(){if(GS&&AC){GS.g.gain.setTargetAtTime(0,AC.currentTime,.06);const n=GS.n;setTimeout(()=>{try{n.stop()}catch(e){}},400)}GS=null}
+const setSnd=v=>{SND=v;ls.set('tazos-snd',v?'1':'0');$('bSnd').setAttribute('aria-pressed',v)};
+$('bSnd').onclick=()=>{setSnd(!SND);if(SND)ac()};setSnd(SND);
+$('bReplay').onclick=()=>{if(busy||!LAST)return;busy=true;$('msg').textContent='';$('hint').classList.add('hide');ANIM={...LAST,t0:performance.now(),slow:.35,said:0,st:0,ch:0,done:null};startLoop()};
+$('bAgain').onclick=()=>{$('bPractice').click()};
+function spiralD(){let d='';for(let k=0;k<=60;k++){const a=k/60*4*Math.PI,q=16-k/60*13;d+=(k?'L':'M')+(20+q*Math.cos(a)).toFixed(1)+' '+(20+q*Math.sin(a)).toFixed(1)}return d}
+const TECH={dardo:{acc:.6,tf:.5,sp:0,ic:'M20 4V36'},slap:{acc:.9,tf:.7,sp:0,ic:'M6 8L34 14L6 22L34 30'},drop:{acc:.8,tf:.85,sp:0,ic:'M6 6L20 34L34 6'},tira:{acc:.5,tf:1.05,sp:1,ic:spiralD()},remo:{acc:.55,tf:.8,sp:.6,ic:'M20 4A16 16 0 1 1 19.9 4'},torpe:{acc:.3,tf:.35,sp:0,ic:''}};
+const TK=['dardo','slap','drop','tira','remo'];
+const techName=P=>P&&TECH[P.tech]?T('t_'+P.tech)+(P.sp?' · '+T('fx'):''):'';
+let SPK=[];
+function spark(q){for(let k=0;k<2;k++){const a=Math.random()*6.2832,v=20+Math.random()*60;SPK.push({x:q.x,y:q.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,t:q.t,l:450+Math.random()*450,s:1+Math.random()*2.2})}}
+function drawTrail(now){const tr=GEST||(TRAIL&&now-TRAIL.t<800?TRAIL.pts:null);mx.setTransform(DPR,0,0,DPR,0,0);mx.save();mx.globalCompositeOperation='lighter';mx.lineCap=mx.lineJoin='round';
+ if(tr&&tr.length>1){const fade=GEST?1:Math.max(0,1-(now-TRAIL.t)/800),n=tr.length,from=Math.max(1,n-90);
+  for(const[w,col,a]of[[26,'242,178,92',.07],[13,'255,206,140',.18],[6,'255,226,180',.45],[2.2,'255,252,244',.95]]){mx.strokeStyle=`rgba(${col},${a*fade})`;
+   for(let i=from;i<n;i++){const u=(i-from)/(n-from),age=Math.min(1,(now-tr[i].t)/1400);mx.lineWidth=w*(.2+.8*u)*(1-age*.6);mx.beginPath();mx.moveTo(tr[i-1].x,tr[i-1].y);mx.lineTo(tr[i].x,tr[i].y);mx.stroke()}}
+  if(GEST){const h=tr[n-1],g=mx.createRadialGradient(h.x,h.y,0,h.x,h.y,26);g.addColorStop(0,'rgba(255,240,210,.85)');g.addColorStop(.3,'rgba(255,200,130,.35)');g.addColorStop(1,'rgba(255,180,100,0)');mx.fillStyle=g;mx.beginPath();mx.arc(h.x,h.y,26,0,6.2832);mx.fill()}}
+ SPK=SPK.filter(p=>now-p.t<p.l);for(const p of SPK){const u=(now-p.t)/p.l,x=p.x+p.vx*u*.9,y=p.y+p.vy*u*.9+40*u*u,r=p.s*(1-u)+.4;mx.fillStyle=`rgba(255,${200+Math.round(40*(1-u))},150,${.9*(1-u)})`;mx.beginPath();mx.moveTo(x,y-r*2.4);mx.lineTo(x+r*.6,y);mx.lineTo(x,y+r*2.4);mx.lineTo(x-r*.6,y);mx.closePath();mx.moveTo(x-r*2.4,y);mx.lineTo(x,y+r*.6);mx.lineTo(x+r*2.4,y);mx.lineTo(x,y-r*.6);mx.fill()}
+ mx.restore()}
+function classify(pts){const n=pts.length,md=Math.min(MW,MH);let len=0;for(let i=1;i<n;i++)len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+ if(n<5||len<md*.15)return null;
+ const step=len/40,R=[{x:pts[0].x,y:pts[0].y}];let acc=0;
+ for(let i=1;i<n;i++){let a={x:pts[i-1].x,y:pts[i-1].y};const b=pts[i];let d=Math.hypot(b.x-a.x,b.y-a.y);
+  while(acc+d>=step&&d>0){const t=(step-acc)/d,q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};R.push(q);a=q;d=Math.hypot(b.x-a.x,b.y-a.y);acc=0}acc+=d}
+ let N=0,xr=0,yr=0,pdx=0,pdy=0;
+ for(let i=1;i<R.length;i++){const dx=R[i].x-R[i-1].x,dy=R[i].y-R[i-1].y;
+  if(Math.abs(dx)>step*.3){const g=Math.sign(dx);if(pdx&&g!==pdx)xr++;pdx=g}
+  if(Math.abs(dy)>step*.3){const g=Math.sign(dy);if(pdy&&g!==pdy)yr++;pdy=g}
+  if(i>1){let da=Math.atan2(dy,dx)-Math.atan2(R[i-1].y-R[i-2].y,R[i-1].x-R[i-2].x);while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;N+=da}}
+ const st=Math.hypot(pts[n-1].x-pts[0].x,pts[n-1].y-pts[0].y)/len,dur=Math.max(.08,(pts[n-1].t-pts[0].t)/1000),v=len/md/dur;
+ const aN=Math.abs(N);let k;
+ if(st>.85)k='dardo';else if(aN>=2.6*Math.PI)k='tira';else if(aN>=1.4*Math.PI)k='remo';else if(Math.max(xr,yr)>=3&&aN<1.2*Math.PI)k='slap';else if(xr+yr>=1&&Math.max(xr,yr)<=2&&st<.7)k='drop';else k='torpe';
+ return{k,v,sg:N<0?-1:1,end:pts[n-1]}}
+const gauss=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(6.2832*Math.random());
+function gestureThrow(g){const s=gs(),tc=TECH[g.k],al=alt==='s'?{p:1.15,n:1.5}:{p:.85,n:.6};
+ const e=Math.min(1.25,Math.max(.15,g.v/2.6)*al.p),stH=(s.monte||[]).reduce((z,m)=>z+thick(m.r),0);
+ let wx=(g.end.x-MW/2)/SC,wy=(g.end.y-MH*.52)/SC+KZ*stH;const sig=(1-tc.acc)*.7*al.n*(1+Math.max(0,e-1)*1.5);
+ wx+=gauss()*sig;wy+=gauss()*sig;const m=Math.hypot(wx,wy);if(m>2.6){wx*=2.6/m;wy*=2.6/m}
+ doThrow({ax:+(wx/1.7).toFixed(4),ay:+(wy/1.7).toFixed(4),e:+e.toFixed(3),p:.79+Math.max(0,e-1)*.5,tf:tc.tf,sp:tc.sp*g.sg,tech:g.k,lt:rr(s.la?.[ME()]?.r),seed:1+Math.floor(Math.random()*2e9)})}
+const canGo=()=>{const s=gs();return !!s&&!busy&&s.q===ME()&&s.st!=='fin'};
+const cpt=e=>{const b=mc.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()}};
+mc.addEventListener('pointerdown',e=>{if(!canGo())return;try{mc.setPointerCapture(e.pointerId)}catch(_){}GEST=[cpt(e)];TRAIL=null;$('msg').textContent='';$('hint').classList.add('hide');sGestStart()});
+mc.addEventListener('pointermove',e=>{if(!GEST)return;const q=cpt(e),p0=GEST[GEST.length-1];GEST.push(q);if(Math.random()<.6)spark(q);const dt=Math.max(1,q.t-p0.t);sGestSpeed(Math.hypot(q.x-p0.x,q.y-p0.y)/dt/Math.min(MW,MH)*1000)});
+mc.addEventListener('pointerup',()=>{sGestEnd();if(!GEST)return;const pts=GEST;GEST=null;TRAIL={pts,t:performance.now()};const g=classify(pts);if(!g){$('mesaInfo').textContent=T('short');return}gestureThrow(g)});
+mc.addEventListener('pointercancel',()=>{sGestEnd();GEST=null});
+const setAlt=a=>{alt=a;$('bStand').setAttribute('aria-pressed',a==='s');$('bCrouch').setAttribute('aria-pressed',a==='c')};
+$('bStand').onclick=()=>setAlt('s');$('bCrouch').onclick=()=>setAlt('c');
+$('tech').onclick=e=>{const b=e.target.closest('[data-tk]');if(!b)return;const k=b.dataset.tk,tc=TECH[k];
+ modal(`<h2>${T('t_'+k)}</h2><svg class="demo" viewBox="0 0 40 40"><path d="${tc.ic}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><p>${T('d_'+k)}</p><p><b>${T('acc')}</b></p><div class="bar"><i style="width:${tc.acc*100}%"></i></div><p><b>${T('flp')}</b></p><div class="bar"><i style="width:${Math.min(100,tc.tf/1.05*100)}%"></i></div><p class="mute">${T('alt_help')}</p><button data-x>${T('close')}</button>`)};
+function loop(now){if($('mesa').classList.contains('hide')){raf=0;return}raf=requestAnimationFrame(loop);const s=gs();if(!s)return;
+ if(ANIM){const A=ANIM,el=Math.max(0,now-A.t0)*(A.slow||1),fr=A.R.frames,i=Math.floor(el/16.67);
+  if(i<fr.length){if(i<23&&A.tn&&!A.st){A.st=1;$('msg').textContent=A.tn}if(i>=23&&!A.said){A.said=1;$('msg').textContent=verdict(A.q);const L=fr[23][A.M.length-1];puff(L[0],L[1],L[2]);sImpact(Math.min(1,A.R.eff||.6))}drawScene(fr[i],A.M);drawTrail(now);return}
+  const pe=el-fr.length*16.67,last=fr[fr.length-1],n=A.M.length;
+  if(pe<900){if(!A.ch){A.ch=1;sWin(A.vi.size)}drawScene(last,A.M,{gl:A.vi});return}
+  const u=Math.min(1,(pe-900)/600),e=u*u*(3-2*u),al=[],F=last.map((b,k)=>{if(A.vi.has(k)||k===n-1){al[k]=1-u;return b}al[k]=1;const t=A.to[k];if(!t)return b;return b.map((v,j)=>{const tg=j===3?Math.round(v/6.2832)*6.2832:t[j];return v+(tg-v)*e})});
+  drawScene(F,A.M,{al});if(u>=1){ANIM=null;busy=false;A.done&&A.done();renderMesa();if(G&&G.mode==='net')setTimeout(onMatchUpdate,0)}return}
+ const st=restF(s.monte||[]),M=(s.monte||[]).map(metaOf),top=st.length?st[st.length-1][2]+.05:0,o={};
+ drawScene(st,M,o);drawTrail(now)}
+function startLoop(){if(!raf)raf=requestAnimationFrame(loop)}
+function play(s,by,R,vir,q,done,P){busy=true;$('msg').textContent='';const mon=s.monte||[],vs=new Set(vir);
+ const rest=mon.filter(m=>!vs.has(m.i)),rp=restF(rest),to=[];let j=0;mon.forEach((m,k)=>{if(!vs.has(m.i))to[k]=rp[j++]});
+ const vi=new Set();mon.forEach((m,k)=>{if(vs.has(m.i))vi.add(k)});
+ const la=s.la?.[by]||{d:'b5',r:'c'};LAST={R,M:[...mon.map(metaOf),metaOf(la)],vi,to,q,tn:techName(P)};ANIM={...LAST,t0:performance.now(),done:()=>{$('mesaInfo').textContent=T('flipped',{n:vir.length});done&&done()}};
+ $('mesaInfo').textContent=by===ME()?'':T('waiting_for',{n:G.mode==='cpu'?T('cpu'):nm(by)});startLoop()}
+function sideH(uid,gan,who){const la=gs()?.la?.[uid];return `${la?`<span>${tzH(la.d,la.r)}</span>`:''}<b>${esc(who)}</b><span class="sp"></span><span class="pile">${gan.map(g=>tzH(g.d,g.r)).join('')}</span><b>${gan.length}</b>`}
+function openNet(id){const p=PT.find(x=>x.id===id);if(!p)return;LAST=null;G={mode:'net',id};lastK=p.ult?.k??0;$('mesa').classList.remove('hide');renderMesa();startLoop()}
+function gs(){if(!G)return null;if(G.mode==='cpu')return G.s;return PT.find(x=>x.id===G.id)||null}
+function renderMesa(){const s=gs();if(!s)return;const meA=s.a===ME(),opp=meA?s.b:s.a,gMe=(meA?s.ga:s.gb)||[],gOp=(meA?s.gb:s.ga)||[];
+ $('sideOpp').innerHTML=sideH(opp,gOp,G.mode==='cpu'?T('cpu'):nm(opp));$('sideMe').innerHTML=sideH(ME(),gMe,T('you'));
+ $('tech').innerHTML=TK.map(k=>`<button data-tk="${k}"><svg viewBox="0 0 40 40"><path d="${TECH[k].ic}" fill="none" stroke="#ffd79a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>${T('t_'+k)}</button>`).join('');
+ const fin=s.st==='fin';if(busy){$('hint').classList.add('hide');return}
+ if(fin){const a=gMe.length,b=gOp.length;$('msg').textContent=a>b?T('won'):a<b?T('lost'):T('tie');$('mesaInfo').textContent=T('res',{a,b})+(G.mode==='cpu'?' · '+T('cpu_note'):'')}
+ else if(!GEST){$('msg').textContent='';$('mesaInfo').textContent=(s.q===ME()?T('your_turn'):T('waiting_for',{n:G.mode==='cpu'?T('cpu'):nm(s.q)}))+' · '+T('throws',{n:(s.n||0)+1,k:(s.monte||[]).length})}
+ $('hint').textContent=T('draw_g');$('hint').classList.toggle('hide',fin||s.q!==ME()||!!GEST);$('bReplay').classList.toggle('hide',!LAST);$('bAgain').classList.toggle('hide',!(fin&&G.mode==='cpu'));}
+$('bQuit').onclick=()=>{if(busy)return;GEST=null;$('mesa').classList.add('hide');G=null};
+const verdict=q=>q>.85?T('perfect'):q>.6?T('good'):q>.35?T('meh'):T('miss');
+async function doThrow(P){const s=gs();const R=simulate(s.monte||[],P),vir=R.flipped,k=(s.n||0)+1;lastK=k;
+ const q=.45*R.eff+.55*Math.max(0,1-Math.hypot(P.ax,P.ay)/1.1),next=applyThrow(s,ME(),vir,q,k,P);
+ play(s,ME(),R,vir,q,async()=>{if(G.mode==='cpu'){G.s=next;renderMesa();if(next.st!=='fin')setTimeout(cpuTurn,700);return}
+  try{await db.collection('partidas').doc(s.id).update({monte:next.monte,ga:next.ga,gb:next.gb,n:next.n,q:next.q,st:next.st,ult:next.ult,t:Date.now()});if(next.st==='fin')await settle(next)}catch(e){$('mesaInfo').textContent='⚠'}},P)}
+function applyThrow(s,by,vir,q,k,P){const set=new Set(vir),won=(s.monte||[]).filter(m=>set.has(m.i)),monte=(s.monte||[]).filter(m=>!set.has(m.i)),isA=by===s.a;
+ const ga=isA?[...(s.ga||[]),...won]:[...(s.ga||[])],gb=isA?[...(s.gb||[])]:[...(s.gb||[]),...won],st=(!monte.length||k>=s.mx)?'fin':'xogo';
+ return {...s,monte,ga,gb,n:k,q:isA?s.b:s.a,st,ult:{k,by,q,vir,P,pm:(s.monte||[]).map(m=>m.i)}}}
+async function settle(s){for(const t of s.ga)await db.collection('tazos').doc(t.i).update({o:s.a,x:null});for(const t of s.gb)await db.collection('tazos').doc(t.i).update({o:s.b,x:null});for(const t of s.monte)await db.collection('tazos').doc(t.i).update({x:null})}
+function onMatchUpdate(){if(!G||G.mode!=='net'||busy)return;const s=gs();if(!s)return;const u=s.ult;
+ if(u&&u.k>lastK&&u.by!==ME()){lastK=u.k;if(u.P&&Array.isArray(u.pm)){const all={};[...(s.monte||[]),...(s.ga||[]),...(s.gb||[])].forEach(t=>all[t.i]=t);const pm=u.pm.map(i=>all[i]).filter(Boolean);
+  const prev={...s,monte:pm};play(prev,u.by,simulate(pm,u.P),u.vir||[],+u.q||0,null,u.P);return}}
+ renderMesa()}
+$('bPractice').onclick=()=>{LAST=null;const ids=shuffle([...Array(24).keys()]).slice(0,6),mine=freeTZ()[0];
+ G={mode:'cpu',s:{id:'cpu',a:'tu',b:'cpu',st:'xogo',mx:40,n:0,q:'tu',ga:[],gb:[],monte:ids.map((i,k)=>({i:'p'+k,d:'b'+i,r:rollR(),o:k%2?'cpu':'tu'})),la:{tu:mine?{d:mine.d,r:mine.r}:{d:'b5',r:'o'},cpu:{d:'b'+ids[0],r:'c'}}}};
+ $('mesa').classList.remove('hide');renderMesa();startLoop()};
+function cpuTurn(){if(!G||G.mode!=='cpu')return;const s=G.s,k=TK[Math.floor(Math.random()*TK.length)],tc=TECH[k],sig=(1-tc.acc)*.7;
+ const P={ax:(gauss()*sig+(Math.random()-.5)*.7)/1.7,ay:(gauss()*sig+(Math.random()-.5)*.7)/1.7,e:.55+Math.random()*.6,p:.79,tf:tc.tf,sp:tc.sp*(Math.random()<.5?-1:1),tech:k,lt:'c',seed:1+Math.floor(Math.random()*2e9)};
+ const R=simulate(s.monte,P),q=.45*R.eff+.55*Math.max(0,1-Math.hypot(P.ax,P.ay)/1.1),next=applyThrow(s,'cpu',R.flipped,q,s.n+1,P);play(s,'cpu',R,R.flipped,q,()=>{G.s=next},P)}
+
+applyLang();show(view);markTools();redraw();boot();
+}
+</script>
+</body>
+</html>
