@@ -335,12 +335,13 @@ function makeDb(sb){const T='taz_docs',subs=new Set(),tm={};let ch=null;const no
   setInterval(()=>subs.forEach(x=>{if(x.col!=='desenos')x.run()}),15000)};
  const ref=(col,id)=>{const r={async get(){const{data,error}=await sb.from(T).select('data').eq('col',col).eq('id',id).maybeSingle();if(error)throw error;return{exists:!!data,data:()=>data?data.data:undefined,metadata:{fromCache:false}}},
   async set(o){const{error}=await sb.from(T).upsert({col,id,data:o,updated_at:now()});if(error)throw error;ping(col)},
-  async update(pa){const s=await r.get();const{error}=await sb.from(T).upsert({col,id,data:{...(s.exists?s.data():{}),...pa},updated_at:now()});if(error)throw error;ping(col)},
+  async update(pa){const s=await r.get();if(!s.exists)throw new Error('non existe');const{data,error}=await sb.from(T).update({data:{...s.data(),...pa},updated_at:now()}).eq('col',col).eq('id',id).select('id');if(error)throw error;if(!data||!data.length)throw new Error('sen permiso');ping(col)},
   onSnapshot(cb,er){const x={col,run:async()=>{try{cb(await r.get())}catch(e){er&&er(e)}}};subs.add(x);chan();x.run();return()=>subs.delete(x)}};return r};
  const q=(col,f)=>({where:(k,op,v)=>q(col,{...f,w:[k,v]}),orderBy:()=>q(col,f),limit:n=>q(col,{...f,l:n}),doc:id=>ref(col,id),
   onSnapshot(cb,er){const x={col,run:async()=>{try{let qq=sb.from(T).select('id,data').eq('col',col);if(f.w)qq=qq.eq('data->>'+f.w[0],String(f.w[1]));qq=qq.order('updated_at',{ascending:false}).limit(f.l||1000);const{data,error}=await qq;if(error)throw error;cb({docs:data.map(r=>({id:r.id,data:()=>r.data}))})}catch(e){er&&er(e)}}};subs.add(x);chan();x.run();return()=>subs.delete(x)}});
  return{collection:c=>q(c,{})}}
-function makeUser(sb){let id=ls.get('taz-uid');if(!id){id='u'+rid()+rid();ls.set('taz-uid',id)}
+function tazIds(){let id=ls.get('taz-uid'),k=ls.get('taz-key');if(!id||!k){id='u'+rid()+rid();const b=new Uint8Array(24);crypto.getRandomValues(b);k=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');ls.set('taz-uid',id);ls.set('taz-key',k)}return{id,k}}
+function makeUser(sb,id){
  return{id:async()=>id,me:async()=>({id,name:ls.get('taz-nome')||''}),isOwner:async()=>false,
   profiles:async ids=>{const o={};if(!ids.length)return o;const{data}=await sb.from('taz_docs').select('id,data').eq('col','xogadores').in('id',ids);(data||[]).forEach(r=>o[r.id]={name:(r.data&&r.data.nome)||''});return o}}}
 function askName(force){const cur=ls.get('taz-nome')||'';if(cur&&!force){db.collection('xogadores').doc(me).update({nome:cur}).catch(()=>{});return}
@@ -350,7 +351,8 @@ function askName(force){const cur=ls.get('taz-nome')||'';if(cur&&!force){db.coll
 async function boot(){
  const to=setTimeout(()=>{if(!online){db=false;renderAll()}},15000);
  try{if(window.claude&&claude.use){const d=await claude.use('db'),u=await claude.use('user');if(!d||!u)throw 0;db=d;user=u}
-  else{await loadSB();const sb=window.supabase.createClient(SB_URL,SB_KEY);const t=await sb.from('taz_docs').select('id').limit(1);if(t.error)throw t.error;db=makeDb(sb);user=makeUser(sb);STAND=true}
+  else{await loadSB();const ids=tazIds();const sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-taz-uid':ids.id,'x-taz-key':ids.k}}});const t=await sb.from('taz_docs').select('id').limit(1);if(t.error)throw t.error;
+   const rk=await sb.from('taz_keys').insert({uid:ids.id,chave:ids.k});if(rk.error&&rk.error.code!=='23505')throw rk.error;db=makeDb(sb);user=makeUser(sb,ids.id);STAND=true}
   me=await user.id()}catch(e){clearTimeout(to);db=false;renderAll();return}
  try{const p=await user.me();if(p?.name)NM[me]=p.name}catch(e){}
  const myRef=db.collection('xogadores').doc(me);
