@@ -10,7 +10,7 @@ create table if not exists public.taz_keys (
   created_at timestamptz not null default now()
 );
 alter table public.taz_keys enable row level security;
-create or replace function public.taz_keys_hash() returns trigger language plpgsql as $$
+create or replace function public.taz_keys_hash() returns trigger language plpgsql set search_path = public as $$
 begin
   if char_length(new.chave) < 20 then raise exception 'chave curta'; end if;
   new.chave := encode(sha256(convert_to(new.chave, 'UTF8')), 'hex');
