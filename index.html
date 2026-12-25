@@ -368,8 +368,10 @@ async function boot(){
  if(STAND){askName();$('status').style.cursor='pointer';$('status').onclick=()=>askName(true)}
 }
 async function seed(ref){const ids=shuffle([...Array(24).keys()]).slice(0,12);
- await ref.set({id:me,t:Date.now(),sobre:'',dw:'',dn:0});
- for(const i of ids){const id=rid();await db.collection('tazos').doc(id).set({id,d:'b'+i,o:me,r:rollR(),t:Date.now()})}}
+ // primeiro os tazos (todos á vez) e a ficha ao final: se se pecha a páxina a medias, a próxima vez volve repartir
+ for(let w=0;w<50&&!gotTZ;w++)await new Promise(r=>setTimeout(r,100));
+ if(!TZ.length)await Promise.all(ids.map((i,k)=>{const id=rid()+k;return db.collection('tazos').doc(id).set({id,d:'b'+i,o:me,r:rollR(),t:Date.now()+k})}));
+ await ref.set({id:me,t:Date.now(),sobre:'',dw:'',dn:0})}
 
 /* ---------- sobre ---------- */
 $('bOpen').onclick=async()=>{if(!online||MY?.sobre===WK)return;$('bOpen').disabled=true;const p=pool().all,got=[];
