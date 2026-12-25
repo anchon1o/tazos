@@ -76,3 +76,23 @@ with check (
 
 -- 4. Tempo real (só engade esta táboa á publicación)
 alter publication supabase_realtime add table public.taz_docs;
+
+-- 5. Escrituras dende o navegador: a identidade vai no corpo da petición (as cabeceiras propias
+--    non chegan sempre á base de datos). As mesmas políticas de arriba deciden se se pode.
+create or replace function public.taz_gardar(p_uid text, p_chave text, p_col text, p_id text, p_data jsonb, p_modo text)
+returns boolean language plpgsql security invoker set search_path = public as $$
+declare n int;
+begin
+  perform set_config('request.headers', json_build_object('x-taz-uid', p_uid, 'x-taz-key', p_chave)::text, true);
+  if p_modo = 'crear' then
+    insert into public.taz_docs(col, id, data, updated_at) values (p_col, p_id, p_data, now())
+    on conflict (col, id) do update set data = excluded.data, updated_at = now();
+    return true;
+  elsif p_modo = 'cambiar' then
+    update public.taz_docs set data = p_data, updated_at = now() where col = p_col and id = p_id;
+    get diagnostics n = row_count;
+    return n > 0;
+  end if;
+  return false;
+end $$;
+grant execute on function public.taz_gardar(text, text, text, text, jsonb, text) to anon, authenticated;

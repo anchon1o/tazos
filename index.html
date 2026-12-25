@@ -45,6 +45,7 @@ header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);bac
 .lang ul button{padding:6px 8px}
 nav{display:flex;gap:8px;padding:16px 0 6px;overflow-x:auto}
 nav button{flex:none;font-size:15px}
+@media(max-width:430px){nav{gap:6px}nav button{padding:8px 12px;font-size:14px}}
 nav button[aria-selected=true]{background:linear-gradient(#ffd79a,var(--lamp));color:#2a1d0c;border-color:#ffe3b5}
 .status{margin:8px 0 0;color:var(--mute)}
 </style>
@@ -78,17 +79,17 @@ nav button[aria-selected=true]{background:linear-gradient(#ffd79a,var(--lamp));c
 </style>
 <main class="wrap">
 <section id="v-xogar">
+  <div class="card"><div class="row"><button class="pri" id="bChallenge" data-t="challenge">Retar a alguén</button><button id="bPractice" data-t="practice">Práctica contra a CPU</button></div></div>
+  <div class="card"><h2 data-t="my_list">As túas partidas</h2><div class="list" id="myList"></div></div>
+  <div class="card"><h2 data-t="open_list">Retos abertos</h2><div class="list" id="openList"></div></div>
   <div class="card hero">
     <div>
-      <div class="row"><button class="pri" id="bChallenge" data-t="challenge">Retar a alguén</button><button id="bPractice" data-t="practice">Práctica contra a CPU</button></div>
-      <h2 data-t="how_t" style="margin-top:18px">Como se xoga</h2>
+      <h2 data-t="how_t">Como se xoga</h2>
       <p data-t="how"></p>
       <p class="mute" data-t="how2"></p>
     </div>
     <div class="heroPic" id="heroPic" aria-hidden="true"></div>
   </div>
-  <div class="card"><h2 data-t="my_list">As túas partidas</h2><div class="list" id="myList"></div></div>
-  <div class="card"><h2 data-t="open_list">Retos abertos</h2><div class="list" id="openList"></div></div>
 </section>
 
 <style>
@@ -124,23 +125,25 @@ input[type=text]{font:inherit;font-size:16px;min-height:44px;border:1px solid #f
 .lbl{font-weight:800;margin:14px 0 4px;display:block}
 .fb{display:inline-flex;align-items:center;min-height:44px;border-radius:999px;border:1px solid #ffb19f55;background:linear-gradient(#ea735d,var(--red) 55%,var(--red2));color:#fff8f2;padding:8px 18px;font-weight:700;box-shadow:0 4px 10px #0006;cursor:pointer}
 input[type=range]{accent-color:var(--lamp)}
+.small{font-size:13px;margin:6px 0}
+.pal{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 6px;margin:0}.sw{flex:none}
+.tlrow{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 6px}.tlrow>*{flex:none}
+@media(max-height:760px){.dt{display:none}#drawLeft{margin:0 0 8px!important;font-size:14px}.cvWrap{width:min(100%,300px,30vh);padding:8px}.studio{gap:10px}.sw{width:32px;height:32px}.tl button,.tl .fb{min-height:38px;padding:4px 11px;font-size:13px}.tl{gap:6px}#tzName{min-height:40px}}
 </style>
 <section id="v-taller" class="hide">
   <div class="card">
-    <h2 data-t="draw_t">Debuxa un tazo</h2>
-    <p class="mute" id="drawLeft"></p>
+    <h2 data-t="draw_t" class="dt">Debuxa un tazo</h2>
+    <p class="mute" id="drawLeft" style="margin:4px 0 10px"></p>
     <div class="studio">
       <div class="cvWrap"><canvas id="cv" width="360" height="360"></canvas></div>
       <div>
-        <span class="lbl" data-t="color">Cor</span><div class="pal" id="pal"></div>
-        <span class="lbl" data-t="brush">Pincel</span>
-        <div class="row" id="sizes"></div>
-        <div class="row" style="margin-top:10px"><label class="fb" tabindex="0"><input type="file" id="fPhoto" accept="image/*" hidden><span data-t="photo">Foto</span></label><button id="bMove" class="hide" data-t="move">Mover foto</button><button id="bBg" data-t="bg">Fondo</button><button id="bEr" data-t="eraser">Goma</button><button id="bUndo" data-t="undo">Desfacer</button><button id="bClr" data-t="clear">Borrar</button></div>
+        <div class="pal" id="pal"></div>
+        <div class="row tl tlrow" style="margin-top:6px"><span class="row tl" id="sizes" style="flex:none;flex-wrap:nowrap"></span><label class="fb" tabindex="0"><input type="file" id="fPhoto" accept="image/*" hidden><span data-t="photo">Foto</span></label><button id="bMove" class="hide" data-t="move">Mover foto</button><button id="bBg" data-t="bg">Fondo</button><button id="bEr" data-t="eraser">Goma</button><button id="bUndo" data-t="undo">Desfacer</button><button id="bClr" data-t="clear">Borrar</button></div>
         <input type="range" id="zoom" class="hide" min="1" max="3" step="0.01" value="1" aria-label="zoom" style="width:100%;margin-top:12px;accent-color:var(--red)">
-        <p class="mute" data-t="photo_note"></p>
-        <label class="lbl" for="tzName" data-t="name">Nome</label><input type="text" id="tzName" maxlength="20">
-        <p class="mute" data-t="draw_help">O teu tazo queda na túa colección e entra no sobre da semana que vén.</p>
-        <button class="pri" id="bSave" data-t="save">Acuñar tazo</button> <span id="saveMsg" style="font-weight:900"></span>
+        <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="tzName" maxlength="20" aria-label="Nome" style="flex:1"><button class="pri" id="bSave" data-t="save" style="flex:none">Acuñar tazo</button></div>
+        <p id="saveMsg" style="font-weight:800;margin:6px 0 0;min-height:1.2em"></p>
+        <p class="mute small" data-t="draw_help">O teu tazo queda na túa colección e entra no sobre da semana que vén.</p>
+        <p class="mute small" data-t="photo_note"></p>
       </div>
     </div>
   </div>
@@ -203,6 +206,7 @@ input[type=range]{accent-color:var(--lamp)}
 <style>
 #modal{position:fixed;inset:0;z-index:60;background:#05070acc;backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
 #modal .card{max-width:640px;width:100%;max-height:90vh;overflow:auto;margin:0}
+#modal .mfoot{position:sticky;bottom:calc(-1 * clamp(16px,3vw,26px));margin:10px calc(-1 * clamp(16px,3vw,26px)) calc(-1 * clamp(16px,3vw,26px));padding:12px clamp(16px,3vw,26px);background:#191e24;border-top:1px solid var(--line)}
 .bigtz{display:grid;justify-items:center;gap:10px;text-align:center}
 .bigtz .tz{width:min(64vw,240px)}
 </style>
@@ -279,7 +283,7 @@ const nm=id=>id===me?T('you'):(NM[id]||T('someone'));
 async function resolveNames(ids){if(!user)return;ids=[...new Set(ids.filter(x=>x&&x!==me&&!NM[x]))];if(!ids.length)return;try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name;if(n){NM[id]=n;ch=true}}if(ch)renderAll()}catch(e){}}
 
 /* ---------- idioma ---------- */
-function applyLang(){document.documentElement.lang=lang==='gl'?'gl':lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));$('langBtn').innerHTML=FL[lang];
+function applyLang(){const tn=$('tzName');if(tn)tn.placeholder=T('name');document.documentElement.lang=lang==='gl'?'gl':lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));$('langBtn').innerHTML=FL[lang];
  $('langList').innerHTML=Object.keys(FL).filter(k=>k!==lang).map(k=>`<li><button data-l="${k}" aria-label="${k}">${FL[k]}</button></li>`).join('');renderAll()}
 $('langBtn').onclick=()=>{const h=$('langList').classList.toggle('hide');$('langBtn').setAttribute('aria-expanded',!h)};
 $('langList').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;ls.set('plaf-lang',lang);$('langList').classList.add('hide');applyLang()};
@@ -329,13 +333,13 @@ let gotTZ=false;
 /* ---------- conexión fóra de Claude: Supabase (proxecto xogos, prefixo taz_) ---------- */
 const SB_URL='https://pmvbllviitutbnoqpnrs.supabase.co',SB_KEY='sb_publishable_TV9NN3ZpxWjBNnOTqs9-lw_jgS5EZff';let STAND=false;
 function loadSB(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
-function makeDb(sb){const T='taz_docs',subs=new Set(),tm={};let ch=null;const now=()=>new Date().toISOString();
+function makeDb(sb,ids){const T='taz_docs',gardar=async(col,id,data,modo)=>{const{data:ok,error}=await sb.rpc('taz_gardar',{p_uid:ids.id,p_chave:ids.k,p_col:col,p_id:id,p_data:data,p_modo:modo});if(error)throw error;if(!ok)throw new Error('sen permiso')},subs=new Set(),tm={};let ch=null;const now=()=>new Date().toISOString();
  const ping=col=>{clearTimeout(tm[col]);tm[col]=setTimeout(()=>subs.forEach(x=>{if(x.col===col)x.run()}),120)};
  const chan=()=>{if(ch)return;ch=sb.channel('taz_docs').on('postgres_changes',{event:'*',schema:'public',table:T},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)ping(c)}).subscribe();
   setInterval(()=>subs.forEach(x=>{if(x.col!=='desenos')x.run()}),15000)};
  const ref=(col,id)=>{const r={async get(){const{data,error}=await sb.from(T).select('data').eq('col',col).eq('id',id).maybeSingle();if(error)throw error;return{exists:!!data,data:()=>data?data.data:undefined,metadata:{fromCache:false}}},
-  async set(o){const{error}=await sb.from(T).upsert({col,id,data:o,updated_at:now()});if(error)throw error;ping(col)},
-  async update(pa){const s=await r.get();if(!s.exists)throw new Error('non existe');const{data,error}=await sb.from(T).update({data:{...s.data(),...pa},updated_at:now()}).eq('col',col).eq('id',id).select('id');if(error)throw error;if(!data||!data.length)throw new Error('sen permiso');ping(col)},
+  async set(o){await gardar(col,id,o,'crear');ping(col)},
+  async update(pa){const s=await r.get();if(!s.exists)throw new Error('non existe');await gardar(col,id,{...s.data(),...pa},'cambiar');ping(col)},
   onSnapshot(cb,er){const x={col,run:async()=>{try{cb(await r.get())}catch(e){er&&er(e)}}};subs.add(x);chan();x.run();return()=>subs.delete(x)}};return r};
  const q=(col,f)=>({where:(k,op,v)=>q(col,{...f,w:[k,v]}),orderBy:()=>q(col,f),limit:n=>q(col,{...f,l:n}),doc:id=>ref(col,id),
   onSnapshot(cb,er){const x={col,run:async()=>{try{let qq=sb.from(T).select('id,data').eq('col',col);if(f.w)qq=qq.eq('data->>'+f.w[0],String(f.w[1]));qq=qq.order('updated_at',{ascending:false}).limit(f.l||1000);const{data,error}=await qq;if(error)throw error;cb({docs:data.map(r=>({id:r.id,data:()=>r.data}))})}catch(e){er&&er(e)}}};subs.add(x);chan();x.run();return()=>subs.delete(x)}});
@@ -352,7 +356,7 @@ async function boot(){
  const to=setTimeout(()=>{if(!online){db=false;renderAll()}},15000);
  try{if(window.claude&&claude.use){const d=await claude.use('db'),u=await claude.use('user');if(!d||!u)throw 0;db=d;user=u}
   else{await loadSB();const ids=tazIds();const sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-taz-uid':ids.id,'x-taz-key':ids.k}}});const t=await sb.from('taz_docs').select('id').limit(1);if(t.error)throw t.error;
-   const rk=await sb.from('taz_keys').insert({uid:ids.id,chave:ids.k});if(rk.error&&rk.error.code!=='23505')throw rk.error;db=makeDb(sb);user=makeUser(sb,ids.id);STAND=true}
+   const rk=await sb.from('taz_keys').insert({uid:ids.id,chave:ids.k});if(rk.error&&rk.error.code!=='23505')throw rk.error;db=makeDb(sb,ids);user=makeUser(sb,ids.id);STAND=true}
   me=await user.id()}catch(e){clearTimeout(to);db=false;renderAll();return}
  try{const p=await user.me();if(p?.name)NM[me]=p.name}catch(e){}
  const myRef=db.collection('xogadores').doc(me);
@@ -407,7 +411,7 @@ $('bSave').onclick=async()=>{if(!strokes.length&&!photo){$('saveMsg').textConten
 /* ---------- retos ---------- */
 function picker(n,cb){let sel=[],lan=null;const fr=freeTZ();
  const draw=()=>{const step=sel.length<n?0:1;
-  modal(`<h2>${step?T('pick_launcher'):T('pick_stake',{n})}</h2><p class="mute">${sel.length}/${n}${lan?' · ✓':''}</p><div class="grid">${fr.map(t=>{const s=sel.includes(t.id),l=lan===t.id;const dis=false;return `<button class="cell ${s||l?'sel':''} ${dis?'lk':''}" data-k="${esc(t.id)}" ${dis?'disabled':''}>${tzH(t.d,t.r)}<span>${esc(desName(t.d))}</span><small>${T('r_'+(t.r||'c'))}</small></button>`}).join('')}</div><div class="row" style="margin-top:14px"><button data-x>${T('close')}</button><button class="pri" id="pkOk" ${sel.length===n&&lan?'':'disabled'}>${T('confirm')}</button></div>`);
+  modal(`<h2>${step?T('pick_launcher'):T('pick_stake',{n})}</h2><p class="mute">${sel.length}/${n}${lan?' · ✓':''}</p><div class="grid">${fr.map(t=>{const s=sel.includes(t.id),l=lan===t.id;const dis=false;return `<button class="cell ${s||l?'sel':''} ${dis?'lk':''}" data-k="${esc(t.id)}" ${dis?'disabled':''}>${tzH(t.d,t.r)}<span>${esc(desName(t.d))}</span><small>${T('r_'+(t.r||'c'))}</small></button>`}).join('')}</div><div class="row mfoot"><button data-x>${T('close')}</button><button class="pri" id="pkOk" ${sel.length===n&&lan?'':'disabled'}>${T('confirm')}</button></div>`);
   $('mbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sel.length<n){if(sel.includes(k))sel=sel.filter(x=>x!==k);else sel.push(k)}else{if(sel.includes(k)){sel=sel.filter(x=>x!==k);lan=null}else lan=lan===k?null:k}draw()});
   const ok=$('pkOk');if(ok)ok.onclick=()=>{closeModal();cb(sel.map(id=>fr.find(t=>t.id===id)),fr.find(t=>t.id===lan))};
   };
